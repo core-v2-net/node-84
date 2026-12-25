@@ -165,9 +165,13 @@
 
   function initRoomListeners() {
     const roomRef = db.ref('rooms/' + currentRoom);
-    const presenceRef = roomRef.child('online/' + userId);
-    presenceRef.set(true);
-    presenceRef.onDisconnect().remove();
+        const presenceRef = roomRef.child('online/' + userId);
+    db.ref(".info/connected").on("value", (snap) => {
+      if (snap.val() === true) {
+        presenceRef.onDisconnect().remove();
+        presenceRef.set({ name: nickname || "ناشناس", at: firebase.database.ServerValue.TIMESTAMP });
+      }
+    });
     roomRef.child('online').on('value', (snap) => {
       document.getElementById('online-count').innerText = snap.numChildren();
       if (snap.numChildren() > 50) { alert("ظرفیت اتاق تکمیل است."); leaveRoom(); }
