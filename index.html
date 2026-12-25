@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Node 84</title>
+<style>
+  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
+  body { background: #ffffff; color: #1e293b; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  #gate { flex: 1; display: flex; align-items: center; justify-content: center; background: #fff; }
+  #gate button { padding: 12px 28px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px; font-size: 14px; cursor: pointer; }
+  .hidden { display: none !important; }
+  #login-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; background: #f8fafc; direction: rtl; }
+  .box { background: #fff; padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); width: 100%; max-width: 400px; text-align: center; }
+  .box h1 { font-size: 20px; margin-bottom: 8px; color: #2563eb; }
+  .box p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+  input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; font-size: 14px; text-align: center; outline: none; }
+  button.act { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .btn-primary { background: #2563eb; color: #fff; margin-bottom: 10px; }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+  header { background: #fff; padding: 10px 15px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; direction: rtl; }
+  .room-info { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold; }
+  .badge { background: #dbeafe; color: #2563eb; padding: 4px 8px; border-radius: 6px; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block; }
+  .status-dot.online { background: #22c55e; }
+  .header-btns { display: flex; gap: 6px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; width: auto; border: none; cursor: pointer; font-weight: bold; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; direction: rtl; }
+  .tab { flex: 1; padding: 10px; text-align: center; font-size: 14px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; }
+  .tab.active { border-color: #2563eb; color: #2563eb; }
+  .workspace { flex: 1; display: flex; overflow: hidden; direction: rtl; }
+  .panel { flex: 1; display: flex; flex-direction: column; height: 100%; }
+  #chat-panel { background: #f1f5f9; border-left: 1px solid #e2e8f0; }
+  #messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { background: #fff; padding: 10px 14px; border-radius: 12px; max-width: 85%; align-self: center; width: 100%; box-shadow: 0 1px 3px rgba(0,0,0,0.05); word-wrap: break-word; }
+  .msg-sender { font-size: 11px; color: #2563eb; font-weight: bold; margin-bottom: 3px; }
+  .msg-text { font-size: 14px; line-height: 1.5; }
+  .chat-input-area { background: #fff; padding: 10px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; }
+  .chat-input-area input { margin: 0; text-align: right; flex: 1; }
+  .chat-input-area button { width: auto; padding: 0 18px; margin: 0; }
+  #draw-panel { background: #fff; }
+  .toolbar { background: #f8fafc; padding: 8px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .tool-btn { width: auto; padding: 6px 10px; font-size: 12px; border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; cursor: pointer; }
+  .tool-btn.active { background: #2563eb; color: #fff; }
+  input[type="color"] { width: 32px; height: 32px; border: none; padding: 0; background: none; }
+  input[type="range"] { width: 70px; margin: 0; }
+  .canvas-wrap { flex: 1; position: relative; overflow: hidden; touch-action: none; background: #fff; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  @media (min-width: 768px) { .tabs { display: none; } .panel { display: flex !important; } #chat-panel { max-width: 380px; } }
+</style>
+</head>
+<body>
+  <div id="gate"><button onclick="unlockApp()">Continue</button></div>
+  <div id="root" class="hidden" style="height:100dvh; display:flex; flex-direction:column;"></div>
+<script>
+  const p1 = "https://www." + "gstatic" + ".com/firebasejs/9.23.0/";
+  document.write('<scr' + 'ipt src="' + p1 + 'firebase-app-compat.js"></scr' + 'ipt>');
+  document.write('<scr' + 'ipt src="' + p1 + 'firebase-database-compat.js"></scr' + 'ipt>');
+
+  const hiddenUI = `
+    <div id="login-screen">
+      <div class="box">
+        <h1>فضای مشترک زنده</h1>
+        <p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p>
+        <input type="text" id="nickname-input" placeholder="نام نمایشی (اختیاری - پیش‌فرض: ناشناس)">
+        <input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)">
+        <button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button>
+        <button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button>
+      </div>
+    </div>
+    <div id="app-screen" class="hidden" style="height: 100dvh; display: flex; flex-direction: column;">
+      <header>
+        <div class="room-info">
+          <span class="status-dot" id="conn-dot"></span>
+          <span>اتاق: <span class="badge" id="display-room-id">---</span></span>
+          <span>آنلاین: <span class="badge" id="online-count">1</span></span>
+        </div>
+        <div class="header-btns">
+          <button class="btn-sm btn-primary" onclick="copyInvite()">کپی لینک دعوت</button>
+          <button class="btn-sm btn-secondary" onclick="leaveRoom()">تغییر اتاق</button>
+        </div>
+      </header>
+      <div class="tabs">
+        <div class="tab active" id="tab-chat" onclick="switchTab('chat')">💬 گفت‌وگوی گروهی</div>
+        <div class="tab" id="tab-draw" onclick="switchTab('draw')">🎨 بوم نقاشی مشترک</div>
+      </div>
+      <div class="workspace">
+        <div class="panel" id="chat-panel">
+          <div id="messages"></div>
+          <div class="chat-input-area">
+            <input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="act btn-primary" onclick="sendMessage()">ارسال</button>
+          </div>
+        </div>
+        <div class="panel hidden" id="draw-panel">
+          <div class="toolbar">
+            <button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">✏️ قلم</button>
+            <input type="color" id="color-picker" value="#000000" onchange="setTool('pen')">
+            <input type="range" id="size-picker" min="2" max="25" value="4">
+            <button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">🧼 پاک‌کن</button>
+            <button class="tool-btn" onclick="clearBoard()">🗑️ پاک کردن کل بوم</button>
+            <button class="tool-btn" onclick="saveImage()">💾 ذخیره عکس</button>
+          </div>
+          <div class="canvas-wrap" id="canvas-container">
+            <canvas id="board"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  let db, canvas, ctx, currentRoom = "", nickname = "", isDrawing = false, currentTool = "pen", lastPos = null;
+  const userId = "u_" + Math.random().toString(36).substr(2, 9);
+  const renderedMsgs = new Set(), renderedStrokes = new Set();
+
+  function unlockApp() {
+    document.getElementById('gate').classList.add('hidden');
+    const root = document.getElementById('root');
+    root.innerHTML = hiddenUI;
+    root.classList.remove('hidden');
+
+    firebase.initializeApp({ databaseURL: "https://" + "aliroom-default-rtdb" + ".firebaseio.com" });
+    db = firebase.database();
+    canvas = document.getElementById('board');
+    ctx = canvas.getContext('2d');
+
+    db.ref(".info/connected").on("value", (s) => {
+      document.getElementById('conn-dot').classList.toggle('online', s.val() === true);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('room')) document.getElementById('room-input').value = params.get('room');
+    setupCanvas();
+  }
+
+  function createRoom() {
+    document.getElementById('room-input').value = Math.floor(100000 + Math.random() * 900000).toString();
+    joinRoom();
+  }
+
+  function joinRoom() {
+    const rId = document.getElementById('room-input').value.trim();
+    if (!rId) return alert("لطفاً شناسه اتاق را وارد کنید.");
+    currentRoom = rId.replace(/[^a-zA-Z0-9_-]/g, '');
+    nickname = document.getElementById('nickname-input').value.trim();
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-screen').classList.remove('hidden');
+    document.getElementById('display-room-id').innerText = currentRoom;
+    const url = new URL(window.location);
+    url.searchParams.set('room', currentRoom);
+    window.history.pushState({}, '', url);
+    resizeCanvas();
+    initRoomListeners();
+  }
+
+  function leaveRoom() { window.location.href = window.location.pathname; }
+  function copyInvite() { navigator.clipboard.writeText(window.location.href).then(() => alert("لینک دعوت کپی شد!")); }
+
+  function switchTab(tab) {
+    document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
+    document.getElementById('tab-draw').classList.toggle('active', tab === 'draw');
+    document.getElementById('chat-panel').classList.toggle('hidden', tab !== 'chat');
+    document.getElementById('draw-panel').classList.toggle('hidden', tab !== 'draw');
+    if (tab === 'draw') resizeCanvas();
+  }
+
+  function initRoomListeners() {
+    const roomRef = db.ref('rooms/' + currentRoom);
+    const presenceRef = roomRef.child('online/' + userId);
+    presenceRef.set(true);
+    presenceRef.onDisconnect().remove();
+    roomRef.child('online').on('value', (snap) => {
+      document.getElementById('online-count').innerText = snap.numChildren();
+      if (snap.numChildren() > 50) { alert("ظرفیت اتاق تکمیل است."); leaveRoom(); }
+    });
+
+    roomRef.child('messages').on('child_added', (snap) => {
+      if (renderedMsgs.has(snap.key)) return;
+      renderedMsgs.add(snap.key);
+      const data = snap.val(), box = document.getElementById('messages'), div = document.createElement('div');
+      div.className = 'msg';
+      if (data.sender) {
+        const s = document.createElement('div'); s.className = 'msg-sender'; s.innerText = data.sender; div.appendChild(s);
+      }
+      const t = document.createElement('div'); t.className = 'msg-text'; t.innerText = data.text; div.appendChild(t);
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
+    });
+
+    roomRef.child('strokes').on('child_added', (snap) => {
+      if (renderedStrokes.has(snap.key)) return;
+      renderedStrokes.add(snap.key); drawLine(snap.val());
+    });
+
+    roomRef.child('strokes').on('child_removed', () => {
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); renderedStrokes.clear();
+    });
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('msg-input'), text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    db.ref('rooms/' + currentRoom + '/messages').push({ sender: nickname || "", text: text, time: firebase.database.ServerValue.TIMESTAMP });
+  }
+
+  function setupCanvas() {
+    window.addEventListener('resize', resizeCanvas);
+    const start = (e) => { isDrawing = true; lastPos = getCoords(e); };
+    const move = (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getCoords(e);
+      const stroke = { x0: lastPos.x, y0: lastPos.y, x1: pos.x, y1: pos.y, color: currentTool === 'eraser' ? '#ffffff' : document.getElementById('color-picker').value, size: document.getElementById('size-picker').value };
+      drawLine(stroke); db.ref('rooms/' + currentRoom + '/strokes').push(stroke); lastPos = pos;
+    };
+    const end = () => { isDrawing = false; lastPos = null; };
+    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+  }
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('canvas-container');
+    if (!wrap || !wrap.clientWidth) return;
+    const temp = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.putImageData(temp, 0, 0);
+  }
+
+  function getCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (clientX - rect.left) / canvas.width, y: (clientY - rect.top) / canvas.height };
+  }
+
+  function drawLine(s) {
+    ctx.beginPath(); ctx.moveTo(s.x0 * canvas.width, s.y0 * canvas.height); ctx.lineTo(s.x1 * canvas.width, s.y1 * canvas.height);
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.size; ctx.lineCap = "round"; ctx.stroke();
+  }
+
+  function setTool(tool) {
+    currentTool = tool;
+    document.getElementById('btn-pen').classList.toggle('active', tool === 'pen');
+    document.getElementById('btn-eraser').classList.toggle('active', tool === 'eraser');
+  }
+
+  function clearBoard() {
+    if (confirm("آیا مطمئن هستید که کل بوم برای همه پاک شود؟")) db.ref('rooms/' + currentRoom + '/strokes').remove();
+  }
+
+  function saveImage() {
+    const link = document.createElement('a'); link.download = 'file-' + currentRoom + '.png'; link.href = canvas.toDataURL(); link.click();
+  }
+</script>
+</body>
+</html>
