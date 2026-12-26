@@ -198,6 +198,27 @@
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now + i * 0.12); osc.stop(now + i * 0.12 + 0.25);
         });
+      } else if (type === 'send') {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.11);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (type === 'receive') {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+        osc.frequency.setValueAtTime(620, now + 0.065);
+        osc.frequency.exponentialRampToValueAtTime(1080, now + 0.15);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
       } else {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -302,11 +323,14 @@
       if (count > 50) { playBrandSound('error'); alert("ظرفیت اتاق تکمیل است."); leaveRoom(); }
     });
 
+      let isInitialLoad = true;
+    setTimeout(() => { isInitialLoad = false; }, 1500);
     roomRef.child('messages').on('child_added', (snap) => {
       if (renderedMsgs.has(snap.key)) return;
       renderedMsgs.add(snap.key);
       const data = snap.val(), box = document.getElementById('messages'), div = document.createElement('div');
       div.className = 'msg';
+      if (!isInitialLoad && data.uid && data.uid !== userId) playBrandSound('receive');
       if (data.sender) {
         const s = document.createElement('div'); s.className = 'msg-sender'; s.innerText = data.sender; div.appendChild(s);
       }
@@ -328,9 +352,9 @@
   function sendMessage() {
     const input = document.getElementById('msg-input'), text = input.value.trim();
     if (!text) { playBrandSound('error'); return; }
-    playBrandSound('tap');
+    playBrandSound('send');
     input.value = '';
-    db.ref('rooms/' + currentRoom + '/messages').push({ sender: nickname || "", text: text, time: firebase.database.ServerValue.TIMESTAMP });
+    db.ref('rooms/' + currentRoom + '/messages').push({ uid: userId, sender: nickname || "", text: text, time: firebase.database.ServerValue.TIMESTAMP });
   }
 
   function setupCanvas() {
