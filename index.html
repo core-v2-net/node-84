@@ -6,32 +6,16 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Node 84</title>
 <style>
-  :root {
-    --brand-ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --brand-time: 0.65s;
-    --primary: #2563eb;
-  }
+  :root { --brand-ease: cubic-bezier(0.16, 1, 0.3, 1); --brand-time: 0.65s; --primary: #2563eb; }
   * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 50%, #dbeafe 100%); color: #0f172a; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   #gate { flex: 1; display: flex; align-items: center; justify-content: center; background: #fff; }
   #gate button { padding: 12px 28px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 10px; font-size: 14px; cursor: pointer; }
   .hidden { display: none !important; }
-
-  /* انیمیشن امضای برند */
-  @keyframes brandSlideDown {
-    0% { opacity: 0; transform: translateY(-32px) scale(0.95); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes brandFloatUp {
-    0% { opacity: 0; transform: translateY(38px) scale(0.92); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes brandRoomEnter {
-    0% { opacity: 0; transform: scale(0.92); filter: blur(6px); }
-    100% { opacity: 1; transform: scale(1); filter: blur(0); }
-  }
-
-  /* صفحه ورود */
+  @keyframes brandSlideDown { 0% { opacity: 0; transform: translateY(-32px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes brandFloatUp { 0% { opacity: 0; transform: translateY(38px) scale(0.92); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes brandRoomEnter { 0% { opacity: 0; transform: scale(0.92); filter: blur(6px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+  @keyframes bubblePress { 0% { transform: scale(1); } 45% { transform: scale(0.965); } 100% { transform: scale(1); } }
   #login-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; direction: rtl; transition: opacity 0.45s var(--brand-ease), transform 0.45s var(--brand-ease); }
   #login-screen.leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
   .box { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.9); padding: 28px 24px; border-radius: 20px; box-shadow: 0 12px 35px rgba(30, 58, 138, 0.08); width: 100%; max-width: 390px; text-align: center; animation: brandSlideDown var(--brand-time) var(--brand-ease) forwards; }
@@ -39,55 +23,51 @@
   .box p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
   input { width: 100%; padding: 12px 14px; border: 1px solid rgba(203, 213, 225, 0.8); background: rgba(255,255,255,0.9); border-radius: 12px; margin-bottom: 12px; font-size: 14px; text-align: center; outline: none; transition: all 0.3s var(--brand-ease); }
   input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-  button.act { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; transition: transform 0.25s var(--brand-ease), opacity 0.25s; }
+  button.act { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; transition: transform 0.25s var(--brand-ease), opacity 0.25s, background 0.3s; }
   button.act:active { transform: scale(0.96); }
   .btn-primary { background: var(--primary); color: #fff; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25); }
   .btn-secondary { background: rgba(226, 232, 240, 0.8); color: #1e293b; }
-
-  /* فضای اصلی شناور */
   #app-screen { height: 100dvh; display: flex; flex-direction: column; position: relative; animation: brandRoomEnter 0.75s var(--brand-ease) forwards; }
-  
-  /* نوار شناور بالای صفحه بدون کادر سفید */
   .floating-top { position: fixed; top: 12px; left: 14px; right: 14px; z-index: 30; display: flex; justify-content: space-between; align-items: center; direction: rtl; pointer-events: none; }
   .floating-top > * { pointer-events: auto; }
-  .nav-pills { display: flex; gap: 8px; background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 5px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
-  .nav-pill { border: none; background: transparent; padding: 7px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; color: #475569; cursor: pointer; transition: all 0.35s var(--brand-ease); }
+  .nav-pills { display: flex; gap: 6px; background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 5px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
+  .nav-pill { border: none; background: transparent; padding: 8px 13px; border-radius: 12px; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.35s var(--brand-ease); }
   .nav-pill.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
   .nav-pill:active { transform: scale(0.94); }
-
   .menu-trigger { display: flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 8px 12px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); cursor: pointer; font-size: 13px; font-weight: bold; color: #1e293b; transition: transform 0.25s var(--brand-ease); }
   .menu-trigger:active { transform: scale(0.94); }
   .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block; }
   .status-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-
-  /* پنل کشویی مخفی امکانات */
   .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.2); backdrop-filter: blur(3px); z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--brand-ease); }
   .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
   .drawer-panel { position: fixed; top: 64px; left: 14px; width: 250px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid #fff; border-radius: 18px; padding: 16px; z-index: 50; direction: rtl; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12); opacity: 0; transform: translateY(-20px) scale(0.95); pointer-events: none; transition: all 0.45s var(--brand-ease); }
   .drawer-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
   .drawer-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
   .badge { background: #dbeafe; color: var(--primary); padding: 3px 9px; border-radius: 8px; font-weight: bold; }
-
-  /* مدیریت انیمیشن جابه‌جایی نرم بین چت و نقاشی */
   .workspace { flex: 1; position: relative; overflow: hidden; direction: rtl; }
   .panel { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(-32px) scale(0.95); pointer-events: none; transition: opacity 0.45s var(--brand-ease), transform 0.65s var(--brand-ease); }
   .panel.active-panel { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; z-index: 10; }
   .panel.fading-out { opacity: 0; transform: scale(0.97); pointer-events: none; z-index: 5; transition: opacity 0.35s var(--brand-ease), transform 0.35s var(--brand-ease); }
-
-  /* بخش چت و کادر تایپ شناور بدون پس‌زمینه مستطیلی */
   #messages { flex: 1; overflow-y: auto; padding: 68px 15px 78px 15px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
-  .msg { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.9); padding: 11px 15px; border-radius: 15px; max-width: 86%; align-self: center; width: 100%; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05); word-wrap: break-word; animation: brandFloatUp var(--brand-time) var(--brand-ease) forwards; }
+  .msg { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.9); padding: 10px 14px; border-radius: 16px; width: fit-content; max-width: 82%; min-width: 58px; align-self: flex-end; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05); word-wrap: break-word; animation: brandFloatUp var(--brand-time) var(--brand-ease) forwards; position: relative; transition: box-shadow 0.35s var(--brand-ease), background 0.35s var(--brand-ease); }
+  .msg.mine { align-self: flex-start; background: rgba(255, 255, 255, 0.88); cursor: pointer; }
+  .msg.pressing { animation: bubblePress 0.32s var(--brand-ease); }
+  .msg.editing-focus { z-index: 65 !important; background: rgba(255, 255, 255, 0.96) !important; box-shadow: 0 12px 35px rgba(37, 99, 235, 0.22) !important; }
   .msg-sender { font-size: 11px; color: var(--primary); font-weight: bold; margin-bottom: 3px; }
-  .msg-text { font-size: 14px; line-height: 1.55; color: #0f172a; }
-
-  .chat-input-area { background: transparent; padding: 10px 14px; display: flex; gap: 8px; position: fixed; bottom: 4px; left: 0; right: 0; z-index: 25; }
-  .chat-input-area input { margin: 0; text-align: right; flex: 1; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 15px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07); }
+  .msg-text { font-size: 14px; line-height: 1.55; color: #0f172a; transition: opacity 0.28s ease; }
+  .msg-text.text-swap { opacity: 0; }
+  .edited-tag { font-size: 10px; color: #64748b; margin-top: 3px; display: block; opacity: 0.8; }
+  .edit-backdrop { position: fixed; inset: 0; background: rgba(241, 245, 249, 0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--brand-ease); }
+  .edit-backdrop.active { opacity: 1; pointer-events: auto; }
+  .edit-float-btn { position: fixed; z-index: 70; width: 46px; height: 46px; border-radius: 16px; background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 8px 25px rgba(15, 23, 42, 0.14); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transform: scale(0.75); pointer-events: none; transition: opacity 0.3s var(--brand-ease), transform 0.4s var(--brand-ease); }
+  .edit-float-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .edit-float-btn:active { transform: scale(0.9); }
+  .chat-input-area { background: transparent; padding: 10px 14px; display: flex; gap: 8px; position: fixed; bottom: 4px; left: 0; right: 0; z-index: 65; }
+  .chat-input-area input { margin: 0; text-align: right; flex: 1; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 15px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07); }
   .chat-input-area button { width: auto; padding: 0 20px; margin: 0; border-radius: 15px; }
-
-  /* بخش نقاشی */
   #draw-panel { background: #fff; padding-top: 62px; }
   .toolbar { background: rgba(248, 250, 252, 0.9); padding: 6px 8px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-  .tool-btn { width: auto; padding: 6px 10px; font-size: 12px; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; cursor: pointer; transition: transform 0.2s var(--brand-ease); }
+  .tool-btn, .frame-select { width: auto; padding: 6px 10px; font-size: 12px; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; cursor: pointer; outline: none; transition: transform 0.2s var(--brand-ease); }
   .tool-btn:active { transform: scale(0.93); }
   .tool-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   input[type="color"] { width: 30px; height: 30px; border: none; padding: 0; background: none; }
@@ -103,71 +83,9 @@
   const p1 = "https://www." + "gstatic" + ".com/firebasejs/9.23.0/";
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-app-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-database-compat.js"></scr' + 'ipt>');
-
-  const hiddenUI = `
-    <div id="login-screen">
-      <div class="box">
-        <h1>فضای مشترک زنده</h1>
-        <p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p>
-        <input type="text" id="nickname-input" placeholder="نام نمایشی (اختیاری - پیش‌فرض: ناشناس)">
-        <input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)">
-        <button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button>
-        <button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button>
-      </div>
-    </div>
-
-    <div id="app-screen" class="hidden">
-      <div class="floating-top">
-        <div class="nav-pills">
-          <button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')">💬 چت</button>
-          <button class="nav-pill" id="tab-draw" onclick="switchTab('draw')">🎨 نقاشی</button>
-        </div>
-        <div class="menu-trigger" onclick="toggleDrawer()">
-          <span class="status-dot" id="conn-dot"></span>
-          <span id="online-count">1</span>
-          <span>☰</span>
-        </div>
-      </div>
-
-      <div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div>
-      <div class="drawer-panel" id="drawer-box">
-        <div class="drawer-row">
-          <span>شناسه اتاق:</span>
-          <span class="badge" id="display-room-id">---</span>
-        </div>
-        <div class="drawer-row">
-          <span>افراد حاضر:</span>
-          <span class="badge" id="drawer-online">1 نفر</span>
-        </div>
-        <button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button>
-        <button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button>
-      </div>
-
-      <div class="workspace">
-        <div class="panel active-panel" id="chat-panel">
-          <div id="messages"></div>
-          <div class="chat-input-area">
-            <input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()">
-            <button class="act btn-primary" onclick="sendMessage()">ارسال</button>
-          </div>
-        </div>
-
-        <div class="panel" id="draw-panel">
-          <div class="toolbar">
-            <button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">✏️ قلم</button>
-            <input type="color" id="color-picker" value="#000000" onchange="setTool('pen')">
-            <input type="range" id="size-picker" min="2" max="25" value="4">
-            <button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">🧼 پاک‌کن</button>
-            <button class="tool-btn" onclick="clearBoard()">🗑️ پاک کردن</button>
-            <button class="tool-btn" onclick="saveImage()">💾 ذخیره</button>
-          </div>
-          <div class="canvas-wrap" id="canvas-container">
-            <canvas id="board"></canvas>
-          </div>
-        </div>
-      </div>
-    </div>`;
+  const hiddenUI = `<div id="login-screen"><div class="box"><h1>فضای مشترک زنده</h1><p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p><input type="text" id="nickname-input" placeholder="نام نمایشی (اختیاری - پیش‌فرض: ناشناس)"><input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)"><button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button><button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button></div></div><div id="app-screen" class="hidden"><div class="floating-top"><div class="nav-pills"><button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')" title="چت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button><button class="nav-pill" id="tab-draw" onclick="switchTab('draw')" title="نقاشی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 5L11 16L18 9L16 17L21 13"></path></svg></button></div><div class="menu-trigger" onclick="toggleDrawer()"><span class="status-dot" id="conn-dot"></span><span id="online-count">1</span><span>☰</span></div></div><div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div><div class="drawer-panel" id="drawer-box"><div class="drawer-row"><span>شناسه اتاق:</span><span class="badge" id="display-room-id">---</span></div><div class="drawer-row"><span>افراد حاضر:</span><span class="badge" id="drawer-online">1 نفر</span></div><button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button><button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button></div><div class="edit-backdrop" id="edit-bg" onclick="cancelEdit()"></div><button class="edit-float-btn" id="edit-btn" onclick="startEditingText()" title="ویرایش پیام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button><div class="workspace"><div class="panel active-panel" id="chat-panel"><div id="messages"></div><div class="chat-input-area"><input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()"><button class="act btn-primary" id="send-btn" onclick="sendMessage()">ارسال</button></div></div><div class="panel" id="draw-panel"><div class="toolbar"><button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">قلم</button><input type="color" id="color-picker" value="#000000" onchange="setTool('pen')"><input type="range" id="size-picker" min="2" max="25" value="4"><select class="frame-select" id="frame-picker" onchange="changeFrame(this.value)"><option value="none">بدون قاب</option><option value="simple">قاب ساده</option><option value="double">قاب دوتایی</option><option value="dashed">قاب خط‌چین</option><option value="gallery">قاب گالری</option></select><button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">پاک‌کن</button><button class="tool-btn" onclick="clearBoard()">پاک</button><button class="tool-btn" onclick="saveImage()">ذخیره</button></div><div class="canvas-wrap" id="canvas-container"><canvas id="board"></canvas></div></div></div></div>`;
   let db, canvas, ctx, audioCtx, currentRoom = "", nickname = "", isDrawing = false, currentTool = "pen", lastPos = null, activeTab = "chat";
+  let selectedMsgKey = null, editingMsgKey = null, currentFrame = "none";
   const userId = "u_" + Math.random().toString(36).substr(2, 9);
   const renderedMsgs = new Set(), renderedStrokes = new Set();
 
@@ -176,12 +94,10 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-
       if (type === 'enter') {
         [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
           const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + i * 0.08);
           gain.gain.setValueAtTime(0.001, now + i * 0.08);
           gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.08 + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.55);
@@ -191,8 +107,7 @@
       } else if (type === 'error') {
         [220, 185].forEach((freq, i) => {
           const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now + i * 0.12);
           gain.gain.setValueAtTime(0.09, now + i * 0.12);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.22);
           osc.connect(gain); gain.connect(audioCtx.destination);
@@ -200,32 +115,26 @@
         });
       } else if (type === 'send') {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(480, now);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(480, now);
         osc.frequency.exponentialRampToValueAtTime(1180, now + 0.11);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.15);
       } else if (type === 'receive') {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(420, now);
         osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
         osc.frequency.setValueAtTime(620, now + 0.065);
         osc.frequency.exponentialRampToValueAtTime(1080, now + 0.15);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.19);
       } else {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(680, now);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(680, now);
         osc.frequency.exponentialRampToValueAtTime(920, now + 0.09);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.18);
       }
@@ -238,21 +147,17 @@
     const root = document.getElementById('root');
     root.innerHTML = hiddenUI;
     root.classList.remove('hidden');
-
     firebase.initializeApp({ databaseURL: "https://" + "aliroom-default-rtdb" + ".firebaseio.com" });
     db = firebase.database();
     canvas = document.getElementById('board');
     ctx = canvas.getContext('2d');
-
     db.ref(".info/connected").on("value", (s) => {
       document.getElementById('conn-dot').classList.toggle('online', s.val() === true);
     });
-
     const params = new URLSearchParams(window.location.search);
     if (params.get('room')) document.getElementById('room-input').value = params.get('room');
     setupCanvas();
   }
-
   function toggleDrawer() {
     playBrandSound('tap');
     document.getElementById('drawer-bg').classList.toggle('open');
@@ -270,7 +175,6 @@
     playBrandSound('enter');
     currentRoom = rId.replace(/[^a-zA-Z0-9_-]/g, '');
     nickname = document.getElementById('nickname-input').value.trim();
-
     const loginEl = document.getElementById('login-screen');
     loginEl.classList.add('leaving');
     setTimeout(() => {
@@ -290,20 +194,80 @@
 
   function switchTab(tab) {
     if (activeTab === tab) return;
+    cancelEdit();
     playBrandSound('tap');
     const oldPanel = document.getElementById(activeTab + '-panel');
     const newPanel = document.getElementById(tab + '-panel');
     activeTab = tab;
-
     document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
     document.getElementById('tab-draw').classList.toggle('active', tab === 'draw');
-
     oldPanel.classList.remove('active-panel');
     oldPanel.classList.add('fading-out');
     setTimeout(() => oldPanel.classList.remove('fading-out'), 400);
-
     newPanel.classList.add('active-panel');
     if (tab === 'draw') setTimeout(resizeCanvas, 50);
+  }
+
+  function selectMessageForEdit(key, div) {
+    if (editingMsgKey) return;
+    playBrandSound('tap');
+    div.classList.remove('pressing');
+    void div.offsetWidth;
+    div.classList.add('pressing');
+    document.querySelectorAll('.msg.editing-focus').forEach(el => el.classList.remove('editing-focus'));
+    div.classList.add('editing-focus');
+    selectedMsgKey = key;
+    const rect = div.getBoundingClientRect();
+    const editBtn = document.getElementById('edit-btn');
+    const btnLeft = Math.min(window.innerWidth - 60, rect.right + 10);
+    const btnTop = Math.max(70, Math.min(window.innerHeight - 130, rect.top + (rect.height / 2) - 23));
+    editBtn.style.left = btnLeft + 'px';
+    editBtn.style.top = btnTop + 'px';
+    document.getElementById('edit-bg').classList.add('active');
+    editBtn.classList.add('visible');
+  }
+
+  function startEditingText() {
+    if (!selectedMsgKey) return;
+    playBrandSound('tap');
+    editingMsgKey = selectedMsgKey;
+    const div = document.getElementById('msg_' + editingMsgKey);
+    const currentText = div ? div.querySelector('.msg-text').innerText : '';
+    const input = document.getElementById('msg-input');
+    input.value = currentText;
+    input.focus();
+    document.getElementById('send-btn').innerText = 'ویرایش';
+    document.getElementById('edit-btn').classList.remove('visible');
+  }
+
+  function cancelEdit() {
+    selectedMsgKey = null;
+    editingMsgKey = null;
+    document.querySelectorAll('.msg.editing-focus').forEach(el => el.classList.remove('editing-focus'));
+    const bg = document.getElementById('edit-bg');
+    const btn = document.getElementById('edit-btn');
+    if (bg) bg.classList.remove('active');
+    if (btn) btn.classList.remove('visible');
+    const sendBtn = document.getElementById('send-btn');
+    if (sendBtn && sendBtn.innerText === 'ویرایش') {
+      sendBtn.innerText = 'ارسال';
+      document.getElementById('msg-input').value = '';
+    }
+  }
+  function applySmoothTextUpdate(div, newText, isEdited) {
+    const t = div.querySelector('.msg-text');
+    if (!t || t.innerText === newText) return;
+    t.classList.add('text-swap');
+    setTimeout(() => {
+      t.innerText = newText;
+      if (isEdited && !div.querySelector('.edited-tag')) {
+        const tag = document.createElement('span');
+        tag.className = 'edited-tag';
+        tag.innerText = 'ویرایش‌شده';
+        div.appendChild(tag);
+      }
+      t.classList.remove('text-swap');
+    }, 260);
   }
 
   function initRoomListeners() {
@@ -323,35 +287,64 @@
       if (count > 50) { playBrandSound('error'); alert("ظرفیت اتاق تکمیل است."); leaveRoom(); }
     });
 
-      let isInitialLoad = true;
+    let isInitialLoad = true;
     setTimeout(() => { isInitialLoad = false; }, 1500);
+
     roomRef.child('messages').on('child_added', (snap) => {
       if (renderedMsgs.has(snap.key)) return;
       renderedMsgs.add(snap.key);
       const data = snap.val(), box = document.getElementById('messages'), div = document.createElement('div');
-      div.className = 'msg';
-      if (!isInitialLoad && data.uid && data.uid !== userId) playBrandSound('receive');
+      div.id = 'msg_' + snap.key;
+      const isMine = data.uid === userId;
+      div.className = 'msg' + (isMine ? ' mine' : '');
+      if (!isInitialLoad && data.uid && !isMine) playBrandSound('receive');
       if (data.sender) {
         const s = document.createElement('div'); s.className = 'msg-sender'; s.innerText = data.sender; div.appendChild(s);
       }
       const t = document.createElement('div'); t.className = 'msg-text'; t.innerText = data.text; div.appendChild(t);
+      if (data.edited) {
+        const tag = document.createElement('span'); tag.className = 'edited-tag'; tag.innerText = 'ویرایش‌شده'; div.appendChild(tag);
+      }
+      if (isMine) {
+        div.onclick = (e) => { e.stopPropagation(); selectMessageForEdit(snap.key, div); };
+      }
       box.appendChild(div);
       requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
     });
 
+    roomRef.child('messages').on('child_changed', (snap) => {
+      const data = snap.val();
+      const div = document.getElementById('msg_' + snap.key);
+      if (div && data) applySmoothTextUpdate(div, data.text, data.edited);
+    });
+
     roomRef.child('strokes').on('child_added', (snap) => {
       if (renderedStrokes.has(snap.key)) return;
-      renderedStrokes.add(snap.key); drawLine(snap.val());
+      renderedStrokes.add(snap.key); drawLine(snap.val()); drawFrame();
     });
 
     roomRef.child('strokes').on('child_removed', () => {
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); renderedStrokes.clear();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); renderedStrokes.clear(); drawFrame();
+    });
+
+    roomRef.child('frame').on('value', (snap) => {
+      currentFrame = snap.val() || 'none';
+      const sel = document.getElementById('frame-picker');
+      if (sel) sel.value = currentFrame;
+      redrawAll();
     });
   }
 
   function sendMessage() {
     const input = document.getElementById('msg-input'), text = input.value.trim();
     if (!text) { playBrandSound('error'); return; }
+    if (editingMsgKey) {
+      const targetKey = editingMsgKey;
+      playBrandSound('tap');
+      cancelEdit();
+      db.ref('rooms/' + currentRoom + '/messages/' + targetKey).update({ text: text, edited: true });
+      return;
+    }
     playBrandSound('send');
     input.value = '';
     db.ref('rooms/' + currentRoom + '/messages').push({ uid: userId, sender: nickname || "", text: text, time: firebase.database.ServerValue.TIMESTAMP });
@@ -365,7 +358,7 @@
       e.preventDefault();
       const pos = getCoords(e);
       const stroke = { x0: lastPos.x, y0: lastPos.y, x1: pos.x, y1: pos.y, color: currentTool === 'eraser' ? '#ffffff' : document.getElementById('color-picker').value, size: document.getElementById('size-picker').value };
-      drawLine(stroke); db.ref('rooms/' + currentRoom + '/strokes').push(stroke); lastPos = pos;
+      drawLine(stroke); drawFrame(); db.ref('rooms/' + currentRoom + '/strokes').push(stroke); lastPos = pos;
     };
     const end = () => { isDrawing = false; lastPos = null; };
     canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
@@ -375,9 +368,52 @@
   function resizeCanvas() {
     const wrap = document.getElementById('canvas-container');
     if (!wrap || !wrap.clientWidth) return;
-    const temp = ctx.getImageData(0, 0, canvas.width, canvas.height);
     canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight;
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.putImageData(temp, 0, 0);
+    redrawAll();
+  }
+
+  function redrawAll() {
+    if (!ctx || !canvas.width) return;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (db && currentRoom) {
+      db.ref('rooms/' + currentRoom + '/strokes').once('value', (snap) => {
+        snap.forEach((child) => { drawLine(child.val()); });
+        drawFrame();
+      });
+    } else { drawFrame(); }
+  }
+
+  function changeFrame(type) {
+    playBrandSound('tap');
+    currentFrame = type;
+    if (db && currentRoom) db.ref('rooms/' + currentRoom + '/frame').set(type);
+    redrawAll();
+  }
+
+  function drawFrame() {
+    if (!ctx || currentFrame === 'none') return;
+    const w = canvas.width, h = canvas.height;
+    ctx.save();
+    ctx.setLineDash([]);
+    if (currentFrame === 'simple') {
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, w - 20, h - 20);
+    } else if (currentFrame === 'double') {
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(16, 16, w - 32, h - 32);
+    } else if (currentFrame === 'dashed') {
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
+      ctx.setLineDash([12, 8]);
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+    } else if (currentFrame === 'gallery') {
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 16;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+    }
+    ctx.restore();
   }
 
   function getCoords(e) {
