@@ -49,7 +49,7 @@
   .panel.active-panel { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; z-index: 10; }
   .panel.fading-out { opacity: 0; transform: scale(0.97); pointer-events: none; z-index: 5; transition: opacity 0.35s var(--brand-ease), transform 0.35s var(--brand-ease); }
   #messages { flex: 1; overflow-y: auto; padding: 68px 15px 14px 15px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
-  .msg { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.9); padding: 10px 14px; border-radius: 16px; width: fit-content; max-width: 82%; min-width: 58px; align-self: flex-end; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05); word-wrap: break-word; animation: brandFloatUp var(--brand-time) var(--brand-ease) forwards; position: relative; transition: box-shadow 0.35s var(--brand-ease), background 0.35s var(--brand-ease); }
+  .msg { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.9); padding: 10px 14px; border-radius: 16px; width: fit-content; max-width: 82%; min-width: 58px; align-self: flex-end; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05); word-wrap: break-word; animation: brandFloatUp var(--brand-time) var(--brand-ease) forwards; position: relative; transition: box-shadow 0.35s var(--brand-ease), background 0.35s var(--brand-ease); will-change: transform; }
   .msg.mine { align-self: flex-start; background: rgba(255, 255, 255, 0.88); cursor: pointer; }
   .msg.pressing { animation: bubblePress 0.32s var(--brand-ease); }
   .msg.editing-focus { z-index: 65 !important; background: rgba(255, 255, 255, 0.96) !important; box-shadow: 0 12px 35px rgba(37, 99, 235, 0.22) !important; }
@@ -346,6 +346,29 @@
       if (sel) sel.value = currentFrame;
       redrawAll();
     });
+      const applyLensEffect = () => {
+      const inputEl = document.getElementById('msg-input');
+      if (!inputEl) return;
+      const lensRect = inputEl.getBoundingClientRect();
+      const lensCenterY = lensRect.top + lensRect.height / 2;
+      const lensRadius = lensRect.height * 1.45;
+      document.querySelectorAll('#messages .msg').forEach(msg => {
+        if (msg.classList.contains('editing-focus')) { msg.style.transform = ''; return; }
+        const r = msg.getBoundingClientRect();
+        const msgCenterY = r.top + r.height / 2;
+        const dist = Math.abs(msgCenterY - lensCenterY);
+        if (dist < lensRadius) {
+          const factor = Math.cos((dist / lensRadius) * (Math.PI / 2));
+          const scale = 1 + (factor * 0.14);
+          msg.style.transform = `scale(${scale.toFixed(3)})`;
+          msg.style.zIndex = Math.round(10 + factor * 10);
+        } else {
+          msg.style.transform = '';
+          msg.style.zIndex = '';
+        }
+      });
+    };
+    document.getElementById('messages').addEventListener('scroll', () => requestAnimationFrame(applyLensEffect), { passive: true });
   }
 
   function sendMessage() {
