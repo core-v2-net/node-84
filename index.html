@@ -63,7 +63,10 @@
   .edit-float-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
   .edit-float-btn:active { transform: scale(0.9); }
   .chat-input-area { background: transparent; padding: 8px 14px 10px 14px; display: flex; gap: 8px; position: absolute; bottom: 0; left: 0; right: 0; z-index: 75; }
-  .chat-input-area input { margin: 0; text-align: right; flex: 1; background: rgba(255, 255, 255, 0.42); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.88); border-radius: 15px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); }
+  .input-lens-wrap { position: relative; flex: 1; border-radius: 15px; overflow: hidden; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.38); backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%); }
+  .lens-mirror { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; opacity: 0.55; filter: blur(1.5px); }
+  .lens-mirror-inner { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; gap: 10px; padding: 68px 15px 78px 15px; transform-origin: center center; }
+  .chat-input-area input { position: relative; z-index: 2; width: 100%; height: 100%; margin: 0; text-align: right; background: transparent; border: none; border-radius: 15px; box-shadow: none; }
   .chat-input-area button { width: auto; padding: 0 20px; margin: 0; border-radius: 15px; position: relative; z-index: 76; }
   #chat-panel.is-editing { z-index: 62 !important; }
   #draw-panel { background: #fff; padding-top: 62px; }
@@ -84,7 +87,7 @@
   const p1 = "https://www." + "gstatic" + ".com/firebasejs/9.23.0/";
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-app-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-database-compat.js"></scr' + 'ipt>');
-  const hiddenUI = `<div id="login-screen"><div class="box"><h1>فضای مشترک زنده</h1><p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p><input type="text" id="nickname-input" placeholder="نام نمایشی (اختیاری - پیش‌فرض: ناشناس)"><input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)"><button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button><button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button></div></div><div id="app-screen" class="hidden"><div class="floating-top"><div class="nav-pills"><button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')" title="چت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button><button class="nav-pill" id="tab-draw" onclick="switchTab('draw')" title="نقاشی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 5L11 16L18 9L16 17L21 13"></path></svg></button></div><div class="menu-trigger" onclick="toggleDrawer()"><span class="status-dot" id="conn-dot"></span><span id="online-count">1</span><span>☰</span></div></div><div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div><div class="drawer-panel" id="drawer-box"><div class="drawer-row"><span>شناسه اتاق:</span><span class="badge" id="display-room-id">---</span></div><div class="drawer-row"><span>افراد حاضر:</span><span class="badge" id="drawer-online">1 نفر</span></div><button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button><button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button></div><div class="edit-backdrop" id="edit-bg" onclick="cancelEdit()"></div><button class="edit-float-btn" id="edit-btn" onclick="startEditingText()" title="ویرایش پیام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button><div class="workspace"><div class="panel active-panel" id="chat-panel"><div id="messages"></div><div class="chat-input-area"><input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()"><button class="act btn-primary" id="send-btn" onclick="sendMessage()">ارسال</button></div></div><div class="panel" id="draw-panel"><div class="toolbar"><button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">قلم</button><input type="color" id="color-picker" value="#000000" onchange="setTool('pen')"><input type="range" id="size-picker" min="2" max="25" value="4"><select class="frame-select" id="frame-picker" onchange="changeFrame(this.value)"><option value="none">بدون قاب</option><option value="simple">قاب ساده</option><option value="double">قاب دوتایی</option><option value="dashed">قاب خط‌چین</option><option value="gallery">قاب گالری</option></select><button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">پاک‌کن</button><button class="tool-btn" onclick="clearBoard()">پاک</button><button class="tool-btn" onclick="saveImage()">ذخیره</button></div><div class="canvas-wrap" id="canvas-container"><canvas id="board"></canvas></div></div></div></div>`;
+  const hiddenUI = `<div id="login-screen"><div class="box"><h1>فضای مشترک زنده</h1><p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p><input type="text" id="nickname-input" placeholder="نام نمایشی (اختیاری - پیش‌فرض: ناشناس)"><input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)"><button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button><button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button></div></div><div id="app-screen" class="hidden"><div class="floating-top"><div class="nav-pills"><button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')" title="چت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button><button class="nav-pill" id="tab-draw" onclick="switchTab('draw')" title="نقاشی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 5L11 16L18 9L16 17L21 13"></path></svg></button></div><div class="menu-trigger" onclick="toggleDrawer()"><span class="status-dot" id="conn-dot"></span><span id="online-count">1</span><span>☰</span></div></div><div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div><div class="drawer-panel" id="drawer-box"><div class="drawer-row"><span>شناسه اتاق:</span><span class="badge" id="display-room-id">---</span></div><div class="drawer-row"><span>افراد حاضر:</span><span class="badge" id="drawer-online">1 نفر</span></div><button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button><button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button></div><div class="edit-backdrop" id="edit-bg" onclick="cancelEdit()"></div><button class="edit-float-btn" id="edit-btn" onclick="startEditingText()" title="ویرایش پیام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button><div class="workspace"><div class="panel active-panel" id="chat-panel"><div id="messages"></div><div class="chat-input-area"><div class="input-lens-wrap" id="lens-wrap"><div class="lens-mirror" id="lens-mirror"><div class="lens-mirror-inner" id="lens-inner"></div></div><input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()"></div><button class="act btn-primary" id="send-btn" onclick="sendMessage()">ارسال</button></div></div><div class="panel" id="draw-panel"><div class="toolbar"><button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">قلم</button><input type="color" id="color-picker" value="#000000" onchange="setTool('pen')"><input type="range" id="size-picker" min="2" max="25" value="4"><select class="frame-select" id="frame-picker" onchange="changeFrame(this.value)"><option value="none">بدون قاب</option><option value="simple">قاب ساده</option><option value="double">قاب دوتایی</option><option value="dashed">قاب خط‌چین</option><option value="gallery">قاب گالری</option></select><button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">پاک‌کن</button><button class="tool-btn" onclick="clearBoard()">پاک</button><button class="tool-btn" onclick="saveImage()">ذخیره</button></div><div class="canvas-wrap" id="canvas-container"><canvas id="board"></canvas></div></div></div></div>`;
   let db, canvas, ctx, audioCtx, currentRoom = "", nickname = "", isDrawing = false, currentTool = "pen", lastPos = null, activeTab = "chat";
   let selectedMsgKey = null, editingMsgKey = null, currentFrame = "none";
   const userId = "u_" + Math.random().toString(36).substr(2, 9);
@@ -347,27 +350,20 @@
       redrawAll();
     });
       const applyLensEffect = () => {
-      const inputEl = document.getElementById('msg-input');
-      if (!inputEl) return;
-      const lensRect = inputEl.getBoundingClientRect();
-      const lensCenterY = lensRect.top + lensRect.height / 2;
-      const lensRadius = lensRect.height * 1.6;
-      document.querySelectorAll('#messages .msg').forEach(msg => {
-        const txt = msg.querySelector('.msg-text');
-        if (!txt) return;
-        const r = msg.getBoundingClientRect();
-        const msgCenterY = r.top + r.height / 2;
-        const dist = Math.abs(msgCenterY - lensCenterY);
-        if (dist < lensRadius) {
-          const factor = Math.pow(Math.cos((dist / lensRadius) * (Math.PI / 2)), 1.3);
-          const scale = 1 + (factor * 0.35);
-          txt.style.display = 'inline-block';
-          txt.style.transformOrigin = 'center center';
-          txt.style.transform = `scale(${scale.toFixed(3)})`;
-        } else {
-          txt.style.transform = '';
-        }
-      });
+      const box = document.getElementById('messages');
+      const inner = document.getElementById('lens-inner');
+      const wrap = document.getElementById('lens-wrap');
+      if (!box || !inner || !wrap) return;
+      if (inner.childElementCount !== box.childElementCount) {
+        inner.innerHTML = box.innerHTML;
+      }
+      const wrapRect = wrap.getBoundingClientRect();
+      const boxRect = box.getBoundingClientRect();
+      const offsetY = (boxRect.top - wrapRect.top) - box.scrollTop;
+      inner.style.width = boxRect.width + 'px';
+      inner.style.left = (boxRect.left - wrapRect.left) + 'px';
+      inner.style.transform = `translateY(${offsetY}px) scale(1.26)`;
+      inner.style.transformOrigin = `center ${box.scrollTop + (wrapRect.top - boxRect.top) + wrapRect.height / 2}px`;
     };
     document.getElementById('messages').addEventListener('scroll', () => requestAnimationFrame(applyLensEffect), { passive: true });
   }
