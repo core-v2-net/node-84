@@ -201,24 +201,54 @@
     joinRoom();
   }
 
+  let whisperTarget = null, onlineUsersMap = {};
+
+  function setWhisper(uid, name) {
+    if (!uid || uid === userId) return;
+    playBrandSound('tap');
+    whisperTarget = { uid, name };
+    document.getElementById('whisper-label').innerText = 'پیام مخفی فقط برای: ' + name;
+    document.getElementById('whisper-chip').classList.add('active');
+    document.getElementById('msg-input').focus();
+  }
+
+  function clearWhisper() {
+    whisperTarget = null;
+    const chip = document.getElementById('whisper-chip');
+    if (chip) chip.classList.remove('active');
+  }
+
   function joinRoom() {
+    const rawName = document.getElementById('nickname-input').value.trim();
     const rId = document.getElementById('room-input').value.trim();
+    if (!rawName) { playBrandSound('error'); return alert("لطفاً یک نام نمایشی وارد کنید."); }
     if (!rId) { playBrandSound('error'); return alert("لطفاً شناسه اتاق را وارد کنید."); }
-    playBrandSound('enter');
-    currentRoom = rId.replace(/[^a-zA-Z0-9_-]/g, '');
-    nickname = document.getElementById('nickname-input').value.trim();
-    const loginEl = document.getElementById('login-screen');
-    loginEl.classList.add('leaving');
-    setTimeout(() => {
-      loginEl.classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
-      document.getElementById('display-room-id').innerText = currentRoom;
-      const url = new URL(window.location);
-      url.searchParams.set('room', currentRoom);
-      window.history.pushState({}, '', url);
-      resizeCanvas();
-      initRoomListeners();
-    }, 380);
+    const cleanRoom = rId.replace(/[^a-zA-Z0-9_-]/g, '');
+    db.ref('rooms/' + cleanRoom + '/online').once('value', (snap) => {
+      let exists = false;
+      snap.forEach((child) => {
+        if (child.key !== userId && child.val() && child.val().name === rawName) exists = true;
+      });
+      if (exists) {
+        playBrandSound('error');
+        return alert("این نام قبلاً در این اتاق انتخاب شده است، لطفاً نام دیگری وارد کنید.");
+      }
+      playBrandSound('enter');
+      currentRoom = cleanRoom;
+      nickname = rawName;
+      const loginEl = document.getElementById('login-screen');
+      loginEl.classList.add('leaving');
+      setTimeout(() => {
+        loginEl.classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        document.getElementById('display-room-id').innerText = currentRoom;
+        const url = new URL(window.location);
+        url.searchParams.set('room', currentRoom);
+        window.history.pushState({}, '', url);
+        resizeCanvas();
+        initRoomListeners();
+      }, 380);
+    });
   }
 
   function leaveRoom() { playBrandSound('tap'); setTimeout(() => { window.location.href = window.location.pathname; }, 150); }
