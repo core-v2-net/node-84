@@ -129,6 +129,7 @@
   <div id="gate"><button onclick="unlockApp()">Continue</button></div>
   <div id="root" class="hidden" dir="rtl" style="height:100dvh; display:flex; flex-direction:column;"></div>
 <script>
+  window.onerror = function(msg, url, line) { alert("خطا در خط " + line + ":\n" + msg); };
   const p1 = "https://www." + "gstatic" + ".com/firebasejs/9.23.0/";
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-app-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-database-compat.js"></scr' + 'ipt>');
