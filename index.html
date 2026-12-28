@@ -26,7 +26,7 @@
   @keyframes bubblePress { 0% { transform: scale(1); } 45% { transform: scale(0.965); } 100% { transform: scale(1); } }
   #login-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; direction: rtl; transition: opacity 0.45s var(--brand-ease), transform 0.45s var(--brand-ease); }
   #login-screen.leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
-  .box { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.9); padding: 28px 24px; border-radius: 20px; box-shadow: 0 12px 35px rgba(30, 58, 138, 0.08); width: 100%; max-width: 390px; text-align: center; animation: brandSlideDown var(--brand-time) var(--brand-ease) forwards; }
+  .box { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(18px); padding: 30px 24px; border-radius: 34px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08); width: 100%; max-width: 360px; text-align: center; border: 1px solid #fff; }
   .box h1 { font-size: 20px; margin-bottom: 8px; color: var(--primary); }
   .box p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
   input { width: 100%; padding: 12px 14px; border: 1px solid rgba(203, 213, 225, 0.8); background: rgba(255,255,255,0.9); border-radius: 12px; margin-bottom: 12px; font-size: 14px; text-align: center; outline: none; transition: all 0.3s var(--brand-ease); }
@@ -106,6 +106,23 @@
   .product-card.active { display: flex; }
   .product-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .prod-edit-btn { background: #eff6ff; color: var(--primary); border: none; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .chat-input-area { z-index: 75 !important; }
+  .lens-pill-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.75); background: rgba(148, 163, 184, 0.28); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); color: #1e293b; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); transition: transform 0.2s; }
+  .lens-pill-btn:active { transform: scale(0.9); }
+  .live-typing-dock { position: fixed; bottom: 14px; left: 18px; right: 18px; z-index: 71; pointer-events: none; display: flex; justify-content: flex-end; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; transform: translateY(10px) scale(0.95); opacity: 0; }
+  .live-typing-dock.visible { transform: translateY(-56px) scale(1); opacity: 1; }
+  .live-glass-bubble { max-width: 82%; min-width: 80px; min-height: 36px; padding: 8px 14px; border-radius: 20px; background: rgba(148, 163, 184, 0.36); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.45); color: #0f172a; font-size: 13.5px; line-height: 1.6; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+  .live-sender-tag { font-size: 10px; font-weight: bold; color: #334155; opacity: 0.85; }
+  .live-chars-wrap { display: flex; flex-wrap: wrap; align-items: baseline; min-height: 18px; }
+  .l-char { display: inline-block; white-space: pre; animation: charDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .l-char.leaving { animation: charFlyUp 0.28s ease forwards; pointer-events: none; }
+  @keyframes charDropIn { 0% { opacity: 0; transform: translateY(-13px) scale(0.9); filter: blur(2px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+  @keyframes charFlyUp { 0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } 100% { opacity: 0; transform: translateY(-15px) scale(0.85); filter: blur(3px); } }
+  .secret-eye-pill { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 17px; border-radius: 999px; background: rgba(124, 58, 237, 0.14); border: 1px solid rgba(124, 58, 237, 0.35); color: #6d28d9; margin-bottom: 3px; }
+  .tap-ripple { position: fixed; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, rgba(99, 102, 241, 0) 70%); pointer-events: none; z-index: 80; transform: translate(-50%, -50%) scale(0.2); animation: rippleWave 0.8s ease-out forwards; }
+  @keyframes rippleWave { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(8); opacity: 0; } }
+  .screen-nudge { animation: nudgeShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+  @keyframes nudgeShake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(3px, 1px); } }
 </style>
 </head>
 <body>
@@ -366,7 +383,68 @@
     }
     lastKeyTime = now;
   }
+  let livePauseTimer = null, lastRenderedLiveText = '';
 
+  function handleLiveInput() {
+    trackTypingPace();
+    if (!currentRoom || editingMsgKey) return;
+    const val = document.getElementById('msg-input').value;
+    const liveRef = db.ref('rooms/' + currentRoom + '/liveTyping/' + userId);
+    if (!val.trim()) {
+      liveRef.remove();
+      return;
+    }
+    liveRef.set({ name: nickname, text: val, active: true, ts: firebase.database.ServerValue.TIMESTAMP });
+    clearTimeout(livePauseTimer);
+    livePauseTimer = setTimeout(() => {
+      liveRef.update({ active: false });
+    }, 900);
+  }
+
+  function renderAnimatedLiveChars(newText) {
+    const wrap = document.getElementById('live-chars');
+    if (!wrap) return;
+    const oldText = lastRenderedLiveText;
+    if (newText === oldText) return;
+
+    let common = 0;
+    while (common < oldText.length && common < newText.length && oldText[common] === newText[common]) {
+      common++;
+    }
+
+    const spans = Array.from(wrap.querySelectorAll('.l-char:not(.leaving)'));
+    for (let i = common; i < spans.length; i++) {
+      const sp = spans[i];
+      sp.classList.add('leaving');
+      setTimeout(() => { if (sp.parentNode) sp.remove(); }, 270);
+    }
+
+    for (let i = common; i < newText.length; i++) {
+      const ch = document.createElement('span');
+      ch.className = 'l-char';
+      ch.textContent = newText[i];
+      wrap.appendChild(ch);
+    }
+    lastRenderedLiveText = newText;
+  }
+
+  function triggerScreenNudge(x, y) {
+    if (x && y) {
+      const rip = document.createElement('div');
+      rip.className = 'tap-ripple';
+      rip.style.left = x + 'px';
+      rip.style.top = y + 'px';
+      document.body.appendChild(rip);
+      setTimeout(() => rip.remove(), 850);
+    }
+    if (navigator.vibrate) navigator.vibrate([45, 40, 65]);
+    const app = document.getElementById('app-screen');
+    if (app) {
+      app.classList.remove('screen-nudge');
+      void app.offsetWidth;
+      app.classList.add('screen-nudge');
+    }
+  }
   function updateRoomAura(text) {
     const a1 = document.getElementById('aura1'), a2 = document.getElementById('aura2'), a3 = document.getElementById('aura3');
     if (!a1 || !a2 || !a3) return;
@@ -408,10 +486,10 @@
       div.appendChild(s);
     }
 
-    if (isSecret && canSee) {
+      if (isSecret && canSee) {
       const b = document.createElement('div');
-      b.className = 'secret-badge';
-      b.innerText = '👁 پیام مخفی';
+      b.className = 'secret-eye-pill';
+      b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>';
       div.appendChild(b);
     }
 
@@ -527,6 +605,53 @@
       const sel = document.getElementById('frame-picker');
       if (sel) sel.value = currentFrame;
       redrawAll();
+    roomRef.child('liveTyping').on('value', (snap) => {
+      const dock = document.getElementById('live-dock');
+      const senderEl = document.getElementById('live-sender');
+      if (!dock || !senderEl) return;
+      let activeUser = null;
+      snap.forEach((child) => {
+        if (child.key !== userId && child.val() && child.val().text) {
+          activeUser = child.val();
+        }
+      });
+      if (activeUser && activeUser.active) {
+        senderEl.innerText = activeUser.name;
+        renderAnimatedLiveChars(activeUser.text);
+        dock.classList.add('visible');
+      } else if (activeUser && !activeUser.active) {
+        renderAnimatedLiveChars(activeUser.text);
+        dock.classList.remove('visible');
+      } else {
+        dock.classList.remove('visible');
+        lastRenderedLiveText = '';
+        const wrap = document.getElementById('live-chars');
+        if (wrap) wrap.innerHTML = '';
+      }
+    });
+
+    let lastNudgeAt = Date.now();
+    roomRef.child('nudge').on('value', (snap) => {
+      const val = snap.val();
+      if (val && val.uid !== userId && val.at > lastNudgeAt) {
+        lastNudgeAt = val.at;
+        playBrandSound('tap');
+        triggerScreenNudge(window.innerWidth / 2, window.innerHeight / 2);
+      }
+    });
+
+    let lastEmptyTap = 0;
+    const msgBox = document.getElementById('messages');
+    msgBox.addEventListener('click', (e) => {
+      if (e.target !== msgBox) return;
+      const now = Date.now();
+      if (now - lastEmptyTap < 360) {
+        triggerScreenNudge(e.clientX, e.clientY);
+        roomRef.child('nudge').set({ uid: userId, at: firebase.database.ServerValue.TIMESTAMP });
+        lastEmptyTap = 0;
+      } else {
+        lastEmptyTap = now;
+      }
     });
 
     const applyLensEffect = () => {
@@ -560,6 +685,7 @@
     }
     playBrandSound('send');
     input.value = '';
+      db.ref('rooms/' + currentRoom + '/liveTyping/' + userId).remove();
     input.focus();
     const payload = { uid: userId, sender: nickname, text: text, time: firebase.database.ServerValue.TIMESTAMP };
     if (whisperTarget && whisperTarget.uid) {
@@ -669,11 +795,12 @@
     link.href = canvas.toDataURL();
     link.click();
   }
-  let html5QrScanner = null, isProductRoom = false;
+  let html5QrScanner = null, activeBarcode = null;
 
   function openBarcodeLens() {
-    const rawName = document.getElementById('nickname-input').value.trim();
-    if (!rawName) { playBrandSound('error'); return alert("ابتدا نام نمایشی یکتای خود را وارد کنید تا در اتاق محصول شناخته شوید."); }
+    if (typeof Html5Qrcode === 'undefined') {
+      return alert("موتور دوربین در حال بارگذاری است، چند ثانیه صبر کنید و دوباره بزنید.");
+    }
     document.getElementById('scanner-modal').classList.add('open');
     html5QrScanner = new Html5Qrcode("reader");
     html5QrScanner.start(
@@ -682,13 +809,12 @@
       (decodedText) => {
         playBrandSound('enter');
         closeBarcodeLens();
-        document.getElementById('room-input').value = "prod_" + decodedText;
-        isProductRoom = true;
-        joinRoom();
+        activeBarcode = decodedText.replace(/[^a-zA-Z0-9_-]/g, '');
+        bindProductCrowdCard();
       },
       () => {}
     ).catch(() => {
-      alert("دسترسی به دوربین امکان‌پذیر نیست یا مرورگر مجوز نداد.");
+      alert("لطفاً دسترسی دوربین را در مرورگر مجاز کنید.");
       closeBarcodeLens();
     });
   }
@@ -704,31 +830,38 @@
   function bindProductCrowdCard() {
     const card = document.getElementById('product-card');
     const msgBox = document.getElementById('messages');
-    if (!currentRoom.startsWith('prod_')) {
+    const targetCode = activeBarcode || (currentRoom.startsWith('prod_') ? currentRoom : null);
+    if (!targetCode) {
       if (card) card.classList.remove('active');
       return;
     }
     card.classList.add('active');
     if (msgBox) msgBox.style.paddingTop = '132px';
-    db.ref('rooms/' + currentRoom + '/productMeta').on('value', (snap) => {
+    db.ref('products/' + targetCode + '/meta').on('value', (snap) => {
       const meta = snap.val();
       if (meta) {
         document.getElementById('prod-title').innerText = meta.name || 'محصول ثبت‌شده';
-        document.getElementById('prod-price').innerText = 'قیمت جمعی: ' + (meta.price || 'نامشخص');
-        document.getElementById('prod-verdict').innerText = 'نظر مردم: ' + (meta.verdict || 'ثبت نشده');
+        document.getElementById('prod-price').innerText = 'قیمت: ' + (meta.price || 'نامشخص');
+        document.getElementById('prod-verdict').innerText = 'نظر جمعی: ' + (meta.verdict || 'ثبت نشده');
+      } else {
+        document.getElementById('prod-title').innerText = 'کد ' + targetCode + ' (اولین نفر باشید!)';
+        document.getElementById('prod-price').innerText = 'قیمت: ثبت نشده';
+        document.getElementById('prod-verdict').innerText = 'نظر جمعی: در انتظار نظر شما';
       }
     });
   }
 
   function editProductCrowdInfo() {
-    const name = prompt("نام این کالا چیست؟ (مثلاً: سس فرانسوی دلپذیر)");
+    const targetCode = activeBarcode || (currentRoom.startsWith('prod_') ? currentRoom : null);
+    if (!targetCode) return;
+    const name = prompt("نام این کالا چیست؟");
     if (!name) return;
-    const price = prompt("قیمت فعلی در فروشگاه چقدر است؟ (مثلاً: ۴۵,۰۰۰ تومان)");
-    const verdict = prompt("ارزش خرید دارد؟ یک جمله کوتاه بنویسید (مثلاً: طعمش عالیه و به‌صرفه‌ست)");
-    db.ref('rooms/' + currentRoom + '/productMeta').set({
+    const price = prompt("قیمت فعلی در فروشگاه چقدر است؟");
+    const verdict = prompt("ارزش خرید دارد یا چطور بود؟");
+    db.ref('products/' + targetCode + '/meta').set({
       name: name.trim(),
       price: (price || 'نامشخص').trim(),
-      verdict: (verdict || 'ثبت شده توسط کاربر').trim(),
+      verdict: (verdict || 'ثبت شد').trim(),
       updatedBy: nickname
     });
     playBrandSound('send');
