@@ -673,7 +673,7 @@
       inner.style.transformOrigin = `center ${box.scrollTop + (wrapRect.top - boxRect.top) + wrapRect.height / 2}px`;
     };
     document.getElementById('messages').addEventListener('scroll', () => requestAnimationFrame(applyLensEffect), { passive: true });
-  });
+  }
 
   function sendMessage() {
     const input = document.getElementByI('msg-input'), text = input.value.trim();
