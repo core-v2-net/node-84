@@ -98,6 +98,14 @@
   input[type="range"] { width: 65px; margin: 0; }
   .canvas-wrap { flex: 1; position: relative; overflow: hidden; touch-action: none; background: #fff; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  .lens-btn { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .scanner-modal { position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .scanner-modal.open { display: flex; }
+  #reader { width: 100%; max-width: 340px; border-radius: 20px; overflow: hidden; border: 2px solid rgba(255,255,255,0.6); }
+  .product-card { position: fixed; top: 64px; left: 14px; right: 14px; z-index: 68; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); border: 1px solid #fff; border-radius: 18px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); display: none; flex-direction: column; gap: 6px; font-size: 12.5px; }
+  .product-card.active { display: flex; }
+  .product-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .prod-edit-btn { background: #eff6ff; color: var(--primary); border: none; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -107,6 +115,7 @@
   const p1 = "https://www." + "gstatic" + ".com/firebasejs/9.23.0/";
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-app-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-database-compat.js"></scr' + 'ipt>');
+  document.write('<scr' + 'ipt src="https://unpkg.com"></scr' + 'ipt>');
   const hiddenUI = `<div id="login-screen"><div class="box"><h1>فضای مشترک زنده</h1><p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p><input type="text" id="nickname-input" placeholder="نام نمایشی یکتا (الزامی)"><input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)"><button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button><button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button></div></div><div id="app-screen" class="hidden"><div class="floating-top"><div class="nav-pills"><button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')" title="چت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button><button class="nav-pill" id="tab-draw" onclick="switchTab('draw')" title="نقاشی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 5L11 16L18 9L16 17L21 13"></path></svg></button></div><div class="menu-trigger" onclick="toggleDrawer()"><span class="status-dot" id="conn-dot"></span><span id="online-count">1</span><span>☰</span></div></div><div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div><div class="drawer-panel" id="drawer-box"><div class="drawer-row"><span>شناسه اتاق:</span><span class="badge" id="display-room-id">---</span></div><div class="drawer-row"><span>افراد حاضر:</span><span class="badge" id="drawer-online">1 نفر</span></div><button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button><button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button></div><div class="edit-backdrop" id="edit-bg" onclick="cancelEdit()"></div><button class="edit-float-btn" id="edit-btn" onclick="startEditingText()" title="ویرایش پیام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button><div class="viewer-picker" id="viewer-picker"></div><div class="whisper-chip" id="whisper-chip"><span id="whisper-label">پیام مخفی</span><span style="cursor:pointer;font-weight:bold;" onclick="clearWhisper()">✕</span></div><div class="workspace"><div class="panel active-panel" id="chat-panel"><div id="messages"></div><div class="chat-input-area" id="input-bar"><div class="input-lens-wrap" id="lens-wrap"><div class="lens-mirror" id="lens-mirror"><div class="lens-mirror-inner" id="lens-inner"></div></div><input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()"><button class="send-pill-btn" id="send-btn" onmousedown="event.preventDefault()" onclick="sendMessage()" title="ارسال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 5l7 7-7 7"></path><circle cx="5" cy="12" r="1.5" fill="currentColor"></circle></svg></button></div></div></div><div class="panel" id="draw-panel"><div class="toolbar"><button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">قلم</button><input type="color" id="color-picker" value="#000000" onchange="setTool('pen')"><input type="range" id="size-picker" min="2" max="25" value="4"><select class="frame-select" id="frame-picker" onchange="changeFrame(this.value)"><option value="none">بدون قاب</option><option value="simple">قاب ساده</option><option value="double">قاب دوتایی</option><option value="dashed">قاب خط‌چین</option><option value="gallery">قاب گالری</option></select><button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">پاک‌کن</button><button class="tool-btn" id="btn-clear" onclick="clearBoard()">پاک</button><button class="tool-btn" id="btn-save" onclick="saveImage()">ذخیره</button></div><div class="canvas-wrap" id="canvas-container"><canvas id="board"></canvas></div></div></div></div>`;
   let db, canvas, ctx, audioCtx, currentRoom = "", nickname = "", isDrawing = false, currentTool = "pen", lastPos = null, activeTab = "chat";
   let selectedMsgKey = null, editingMsgKey = null, currentFrame = "none";
@@ -489,6 +498,7 @@
 
     let isInitialLoad = true;
     setTimeout(() => { isInitialLoad = false; }, 1500);
+    bindProductCrowdCard();
 
     roomRef.child('messages').on('child_added', (snap) => {
       if (renderedMsgs.has(snap.key)) return;
@@ -658,6 +668,70 @@
     link.download = 'file-' + currentRoom + '.png';
     link.href = canvas.toDataURL();
     link.click();
+  }
+  let html5QrScanner = null, isProductRoom = false;
+
+  function openBarcodeLens() {
+    const rawName = document.getElementById('nickname-input').value.trim();
+    if (!rawName) { playBrandSound('error'); return alert("ابتدا نام نمایشی یکتای خود را وارد کنید تا در اتاق محصول شناخته شوید."); }
+    document.getElementById('scanner-modal').classList.add('open');
+    html5QrScanner = new Html5Qrcode("reader");
+    html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      (decodedText) => {
+        playBrandSound('enter');
+        closeBarcodeLens();
+        document.getElementById('room-input').value = "prod_" + decodedText;
+        isProductRoom = true;
+        joinRoom();
+      },
+      () => {}
+    ).catch(() => {
+      alert("دسترسی به دوربین امکان‌پذیر نیست یا مرورگر مجوز نداد.");
+      closeBarcodeLens();
+    });
+  }
+
+  function closeBarcodeLens() {
+    document.getElementById('scanner-modal').classList.remove('open');
+    if (html5QrScanner) {
+      html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
+      html5QrScanner = null;
+    }
+  }
+
+  function bindProductCrowdCard() {
+    const card = document.getElementById('product-card');
+    const msgBox = document.getElementById('messages');
+    if (!currentRoom.startsWith('prod_')) {
+      if (card) card.classList.remove('active');
+      return;
+    }
+    card.classList.add('active');
+    if (msgBox) msgBox.style.paddingTop = '132px';
+    db.ref('rooms/' + currentRoom + '/productMeta').on('value', (snap) => {
+      const meta = snap.val();
+      if (meta) {
+        document.getElementById('prod-title').innerText = meta.name || 'محصول ثبت‌شده';
+        document.getElementById('prod-price').innerText = 'قیمت جمعی: ' + (meta.price || 'نامشخص');
+        document.getElementById('prod-verdict').innerText = 'نظر مردم: ' + (meta.verdict || 'ثبت نشده');
+      }
+    });
+  }
+
+  function editProductCrowdInfo() {
+    const name = prompt("نام این کالا چیست؟ (مثلاً: سس فرانسوی دلپذیر)");
+    if (!name) return;
+    const price = prompt("قیمت فعلی در فروشگاه چقدر است؟ (مثلاً: ۴۵,۰۰۰ تومان)");
+    const verdict = prompt("ارزش خرید دارد؟ یک جمله کوتاه بنویسید (مثلاً: طعمش عالیه و به‌صرفه‌ست)");
+    db.ref('rooms/' + currentRoom + '/productMeta').set({
+      name: name.trim(),
+      price: (price || 'نامشخص').trim(),
+      verdict: (verdict || 'ثبت شده توسط کاربر').trim(),
+      updatedBy: nickname
+    });
+    playBrandSound('send');
   }
 </script>
 </body>
