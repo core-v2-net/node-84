@@ -606,6 +606,7 @@
       const sel = document.getElementById('frame-picker');
       if (sel) sel.value = currentFrame;
       redrawAll();
+    });
     roomRef.child('liveTyping').on('value', (snap) => {
       const dock = document.getElementById('live-dock');
       const senderEl = document.getElementById('live-sender');
