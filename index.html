@@ -9,6 +9,12 @@
   :root { --brand-ease: cubic-bezier(0.16, 1, 0.3, 1); --brand-time: 0.65s; --primary: #2563eb; }
   * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 50%, #dbeafe 100%); color: #0f172a; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .aura-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .aura-orb { position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.52; transition: background 6s ease, opacity 5s ease; animation: auraFloat var(--aura-speed, 18s) ease-in-out infinite alternate; }
+  .aura-1 { width: 75vw; height: 75vw; top: -15%; right: -15%; background: #bae6fd; }
+  .aura-2 { width: 70vw; height: 70vw; bottom: -10%; left: -15%; background: #ddd6fe; animation-delay: -5s; }
+  .aura-3 { width: 60vw; height: 60vw; top: 35%; left: 20%; background: #e0f2fe; animation-delay: -10s; }
+  @keyframes auraFloat { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6%, 8%) scale(1.08); } 100% { transform: translate(-5%, 4%) scale(0.96); } }
   #gate { flex: 1; display: flex; align-items: center; justify-content: center; background: #fff; }
   #gate button { padding: 12px 28px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 10px; font-size: 14px; cursor: pointer; }
   .hidden { display: none !important; }
@@ -337,6 +343,36 @@
       t.classList.remove('text-swap');
     }, 260);
   }
+  let lastKeyTime = 0, keyIntervals = [];
+  function trackTypingPace() {
+    const now = Date.now();
+    if (lastKeyTime > 0 && now - lastKeyTime < 3000) {
+      keyIntervals.push(now - lastKeyTime);
+      if (keyIntervals.length > 8) keyIntervals.shift();
+      const avg = keyIntervals.reduce((a, b) => a + b, 0) / keyIntervals.length;
+      const speed = avg < 140 ? '8s' : (avg < 320 ? '15s' : '26s');
+      document.documentElement.style.setProperty('--aura-speed', speed);
+    }
+    lastKeyTime = now;
+  }
+
+  function updateRoomAura(text) {
+    const a1 = document.getElementById('aura1'), a2 = document.getElementById('aura2'), a3 = document.getElementById('aura3');
+    if (!a1 || !a2 || !a3) return;
+    const romantic = /(عشق|عزیز|دلتنگ|قلب|بغل|دوستت|نفسم|جونم|بوس|شب|آروم|❤|♥|😍|😘|🥰|💕)/;
+    const sad = /(غم|تنها|خسته|بغض|درد|کاش|گریه|شکست|دلگیر|ناراحت|سرد|💔|😢|😭|😔|😞)/;
+    const hype = /(!|ههه|😂|🤣|🔥|⚡|عالی|وای|جدی|بزن|برو|ایول)/;
+    if (romantic.test(text)) {
+      a1.style.background = '#fbcfe8'; a2.style.background = '#e9d5ff'; a3.style.background = '#fed7aa';
+      document.documentElement.style.setProperty('--aura-speed', '16s');
+    } else if (sad.test(text)) {
+      a1.style.background = '#cbd5e1'; a2.style.background = '#c7d2fe'; a3.style.background = '#bae6fd';
+      document.documentElement.style.setProperty('--aura-speed', '28s');
+    } else if (hype.test(text)) {
+      a1.style.background = '#a5f3fc'; a2.style.background = '#fde68a'; a3.style.background = '#bfdbfe';
+      document.documentElement.style.setProperty('--aura-speed', '9s');
+    }
+  }
    function renderMessageBubble(key, data) {
     const box = document.getElementById('messages');
     let div = document.getElementById('msg_' + key);
@@ -397,6 +433,7 @@
       box.appendChild(div);
       requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
     }
+    if (!data.secret) updateRoomAura(data.text || '');
   }
 
   function openViewerPicker(msgKey, data, div) {
