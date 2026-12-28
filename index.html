@@ -57,6 +57,15 @@
   .msg-text { font-size: 14px; line-height: 1.55; color: #0f172a; transition: opacity 0.28s ease; }
   .msg-text.text-swap { opacity: 0; }
   .edited-tag { font-size: 10px; color: #64748b; margin-top: 3px; display: block; opacity: 0.8; }
+  .msg.secret-locked { background: rgba(255, 255, 255, 0.35); border: 1px dashed rgba(148, 163, 184, 0.7); color: #64748b; user-select: none; }
+  .msg.secret-unlocked { border-right: 3px solid #8b5cf6; background: rgba(245, 243, 255, 0.88); }
+  .secret-badge { font-size: 10px; color: #7c3aed; font-weight: bold; display: inline-flex; align-items: center; gap: 3px; margin-bottom: 3px; }
+  .whisper-chip { position: fixed; bottom: 64px; right: 16px; z-index: 76; background: rgba(124, 58, 237, 0.92); color: #fff; padding: 5px 12px; border-radius: 14px; font-size: 12px; display: none; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28); backdrop-filter: blur(8px); }
+  .whisper-chip.active { display: flex; }
+  .viewer-picker { position: fixed; z-index: 75; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border: 1px solid #fff; border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16); display: none; flex-direction: column; gap: 6px; min-width: 170px; direction: rtl; }
+  .viewer-picker.open { display: flex; }
+  .viewer-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: #f8fafc; font-size: 13px; cursor: pointer; }
+  .viewer-item.allowed { background: #ede9fe; color: #6d28d9; font-weight: bold; }
   .edit-backdrop { position: fixed; inset: 0; background: rgba(241, 245, 249, 0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--brand-ease); }
   .edit-backdrop.active { opacity: 1; pointer-events: auto; }
   .edit-float-btn { position: fixed; z-index: 70; width: 46px; height: 46px; border-radius: 16px; background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 8px 25px rgba(15, 23, 42, 0.14); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transform: scale(0.75); pointer-events: none; transition: opacity 0.3s var(--brand-ease), transform 0.4s var(--brand-ease); }
@@ -90,7 +99,7 @@
   const p1 = "https://www." + "gstatic" + ".com/firebasejs/9.23.0/";
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-app-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + p1 + 'firebase-database-compat.js"></scr' + 'ipt>');
-  const hiddenUI = `<div id="login-screen"><div class="box"><h1>فضای مشترک زنده</h1><p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p><input type="text" id="nickname-input" placeholder="نام نمایشی (اختیاری - پیش‌فرض: ناشناس)"><input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)"><button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button><button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button></div></div><div id="app-screen" class="hidden"><div class="floating-top"><div class="nav-pills"><button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')" title="چت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button><button class="nav-pill" id="tab-draw" onclick="switchTab('draw')" title="نقاشی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 5L11 16L18 9L16 17L21 13"></path></svg></button></div><div class="menu-trigger" onclick="toggleDrawer()"><span class="status-dot" id="conn-dot"></span><span id="online-count">1</span><span>☰</span></div></div><div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div><div class="drawer-panel" id="drawer-box"><div class="drawer-row"><span>شناسه اتاق:</span><span class="badge" id="display-room-id">---</span></div><div class="drawer-row"><span>افراد حاضر:</span><span class="badge" id="drawer-online">1 نفر</span></div><button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button><button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button></div><div class="edit-backdrop" id="edit-bg" onclick="cancelEdit()"></div><button class="edit-float-btn" id="edit-btn" onclick="startEditingText()" title="ویرایش پیام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button><div class="workspace"><div class="panel active-panel" id="chat-panel"><div id="messages"></div><div class="chat-input-area" id="input-bar"><div class="input-lens-wrap" id="lens-wrap"><div class="lens-mirror" id="lens-mirror"><div class="lens-mirror-inner" id="lens-inner"></div></div><input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()"><button class="send-pill-btn" id="send-btn" onmousedown="event.preventDefault()" onclick="sendMessage()" title="ارسال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 5l7 7-7 7"></path><circle cx="5" cy="12" r="1.5" fill="currentColor"></circle></svg></button></div></div></div><div class="panel" id="draw-panel"><div class="toolbar"><button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">قلم</button><input type="color" id="color-picker" value="#000000" onchange="setTool('pen')"><input type="range" id="size-picker" min="2" max="25" value="4"><select class="frame-select" id="frame-picker" onchange="changeFrame(this.value)"><option value="none">بدون قاب</option><option value="simple">قاب ساده</option><option value="double">قاب دوتایی</option><option value="dashed">قاب خط‌چین</option><option value="gallery">قاب گالری</option></select><button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">پاک‌کن</button><button class="tool-btn" id="btn-clear" onclick="clearBoard()">پاک</button><button class="tool-btn" id="btn-save" onclick="saveImage()">ذخیره</button></div><div class="canvas-wrap" id="canvas-container"><canvas id="board"></canvas></div></div></div></div>`;
+  const hiddenUI = `<div id="login-screen"><div class="box"><h1>فضای مشترک زنده</h1><p>چت ناشناس و نقاشی هم‌زمان بدون نیاز به ثبت‌نام</p><input type="text" id="nickname-input" placeholder="نام نمایشی یکتا (الزامی)"><input type="text" id="room-input" placeholder="شناسه اتاق (مثلاً: 4582)"><button class="act btn-primary" onclick="joinRoom()">ورود به اتاق</button><button class="act btn-secondary" onclick="createRoom()">+ ساخت اتاق جدید</button></div></div><div id="app-screen" class="hidden"><div class="floating-top"><div class="nav-pills"><button class="nav-pill active" id="tab-chat" onclick="switchTab('chat')" title="چت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button><button class="nav-pill" id="tab-draw" onclick="switchTab('draw')" title="نقاشی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 5L11 16L18 9L16 17L21 13"></path></svg></button></div><div class="menu-trigger" onclick="toggleDrawer()"><span class="status-dot" id="conn-dot"></span><span id="online-count">1</span><span>☰</span></div></div><div class="drawer-backdrop" id="drawer-bg" onclick="toggleDrawer()"></div><div class="drawer-panel" id="drawer-box"><div class="drawer-row"><span>شناسه اتاق:</span><span class="badge" id="display-room-id">---</span></div><div class="drawer-row"><span>افراد حاضر:</span><span class="badge" id="drawer-online">1 نفر</span></div><button class="act btn-primary" style="margin-bottom:8px; padding:10px; font-size:13px;" onclick="copyInvite(); toggleDrawer();">کپی لینک دعوت</button><button class="act btn-secondary" style="padding:10px; font-size:13px;" onclick="leaveRoom()">خروج / تغییر اتاق</button></div><div class="edit-backdrop" id="edit-bg" onclick="cancelEdit()"></div><button class="edit-float-btn" id="edit-btn" onclick="startEditingText()" title="ویرایش پیام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button><div class="viewer-picker" id="viewer-picker"></div><div class="whisper-chip" id="whisper-chip"><span id="whisper-label">پیام مخفی</span><span style="cursor:pointer;font-weight:bold;" onclick="clearWhisper()">✕</span></div><div class="workspace"><div class="panel active-panel" id="chat-panel"><div id="messages"></div><div class="chat-input-area" id="input-bar"><div class="input-lens-wrap" id="lens-wrap"><div class="lens-mirror" id="lens-mirror"><div class="lens-mirror-inner" id="lens-inner"></div></div><input type="text" id="msg-input" placeholder="پیام خود را بنویسید..." onkeypress="if(event.key==='Enter') sendMessage()"><button class="send-pill-btn" id="send-btn" onmousedown="event.preventDefault()" onclick="sendMessage()" title="ارسال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 5l7 7-7 7"></path><circle cx="5" cy="12" r="1.5" fill="currentColor"></circle></svg></button></div></div></div><div class="panel" id="draw-panel"><div class="toolbar"><button class="tool-btn active" id="btn-pen" onclick="setTool('pen')">قلم</button><input type="color" id="color-picker" value="#000000" onchange="setTool('pen')"><input type="range" id="size-picker" min="2" max="25" value="4"><select class="frame-select" id="frame-picker" onchange="changeFrame(this.value)"><option value="none">بدون قاب</option><option value="simple">قاب ساده</option><option value="double">قاب دوتایی</option><option value="dashed">قاب خط‌چین</option><option value="gallery">قاب گالری</option></select><button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')">پاک‌کن</button><button class="tool-btn" id="btn-clear" onclick="clearBoard()">پاک</button><button class="tool-btn" id="btn-save" onclick="saveImage()">ذخیره</button></div><div class="canvas-wrap" id="canvas-container"><canvas id="board"></canvas></div></div></div></div>`;
   let db, canvas, ctx, audioCtx, currentRoom = "", nickname = "", isDrawing = false, currentTool = "pen", lastPos = null, activeTab = "chat";
   let selectedMsgKey = null, editingMsgKey = null, currentFrame = "none";
   let userId = localStorage.getItem('node84_uid');
@@ -281,6 +290,7 @@
       sendBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 5l7 7-7 7"></path><circle cx="5" cy="12" r="1.5" fill="currentColor"></circle></svg>';
       document.getElementById('msg-input').value = '';
     }
+      document.getElementById('viewer-picker')?.classList.remove('open');
   }
   function applySmoothTextUpdate(div, newText, isEdited) {
     const t = div.querySelector('.msg-text');
@@ -297,6 +307,98 @@
       t.classList.remove('text-swap');
     }, 260);
   }
+   function renderMessageBubble(key, data) {
+    const box = document.getElementById('messages');
+    let div = document.getElementById('msg_' + key);
+    const isNew = !div;
+    if (isNew) {
+      div = document.createElement('div');
+      div.id = 'msg_' + key;
+    } else {
+      div.innerHTML = '';
+    }
+    const isMine = data.uid === userId;
+    const isSecret = !!data.secret;
+    const allowedMap = data.allowed || {};
+    const canSee = !isSecret || isMine || allowedMap[userId] === true;
+
+    div.className = 'msg' + (isMine ? ' mine' : '') + (isSecret ? (canSee ? ' secret-unlocked' : ' secret-locked') : '');
+
+    if (data.sender) {
+      const s = document.createElement('div');
+      s.className = 'msg-sender';
+      s.innerText = data.sender;
+      div.appendChild(s);
+    }
+
+    if (isSecret && canSee) {
+      const b = document.createElement('div');
+      b.className = 'secret-badge';
+      b.innerText = '👁 پیام مخفی';
+      div.appendChild(b);
+    }
+
+    const t = document.createElement('div');
+    t.className = 'msg-text';
+    t.innerText = canSee ? data.text : '🔒 پیام محرمانه (فقط برای افراد مجاز)';
+    div.appendChild(t);
+
+    if (data.edited && canSee) {
+      const tag = document.createElement('span');
+      tag.className = 'edited-tag';
+      tag.innerText = 'ویرایش‌شده';
+      div.appendChild(tag);
+    }
+
+    if (isMine) {
+      div.onclick = (e) => {
+        e.stopPropagation();
+        selectMessageForEdit(key, div);
+        if (isSecret) openViewerPicker(key, data, div);
+      };
+    } else if (data.uid && data.sender) {
+      div.onclick = (e) => {
+        e.stopPropagation();
+        setWhisper(data.uid, data.sender);
+      };
+    }
+
+    if (isNew) {
+      box.appendChild(div);
+      requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+    }
+  }
+
+  function openViewerPicker(msgKey, data, div) {
+    const picker = document.getElementById('viewer-picker');
+    if (!picker) return;
+    picker.innerHTML = '<div style="font-size:11px;color:#64748b;margin-bottom:2px;">چه کسانی ببینند؟</div>';
+    const allowed = data.allowed || {};
+    let hasOthers = false;
+    Object.keys(onlineUsersMap).forEach(uid => {
+      if (uid === userId) return;
+      hasOthers = true;
+      const uName = onlineUsersMap[uid].name || 'کاربر';
+      const isAllowed = allowed[uid] === true;
+      const item = document.createElement('div');
+      item.className = 'viewer-item' + (isAllowed ? ' allowed' : '');
+      item.innerHTML = `<span>${uName}</span><span>${isAllowed ? '👁 مجاز' : '🔒 بسته'}</span>`;
+      item.onclick = (e) => {
+        e.stopPropagation();
+        playBrandSound('tap');
+        const nextVal = !isAllowed;
+        db.ref('rooms/' + currentRoom + '/messages/' + msgKey + '/allowed/' + uid).set(nextVal ? true : null);
+      };
+      picker.appendChild(item);
+    });
+    if (!hasOthers) {
+      picker.innerHTML += '<div style="font-size:12px;color:#94a3b8;padding:4px;">شخص دیگری آنلاین نیست</div>';
+    }
+    const rect = div.getBoundingClientRect();
+    picker.style.left = Math.min(window.innerWidth - 190, Math.max(14, rect.left)) + 'px';
+    picker.style.top = Math.min(window.innerHeight - 160, rect.bottom + 8) + 'px';
+    picker.classList.add('open');
+  }
 
   function initRoomListeners() {
     const roomRef = db.ref('rooms/' + currentRoom);
@@ -304,11 +406,12 @@
     db.ref(".info/connected").on("value", (snap) => {
       if (snap.val() === true) {
         presenceRef.onDisconnect().remove();
-        presenceRef.set({ name: nickname || "ناشناس", at: firebase.database.ServerValue.TIMESTAMP });
+        presenceRef.set({ name: nickname, at: firebase.database.ServerValue.TIMESTAMP });
       }
     });
 
     roomRef.child('online').on('value', (snap) => {
+      onlineUsersMap = snap.val() || {};
       const count = snap.numChildren();
       document.getElementById('online-count').innerText = count;
       document.getElementById('drawer-online').innerText = count + " نفر";
@@ -321,29 +424,14 @@
     roomRef.child('messages').on('child_added', (snap) => {
       if (renderedMsgs.has(snap.key)) return;
       renderedMsgs.add(snap.key);
-      const data = snap.val(), box = document.getElementById('messages'), div = document.createElement('div');
-      div.id = 'msg_' + snap.key;
-      const isMine = data.uid === userId;
-      div.className = 'msg' + (isMine ? ' mine' : '');
-      if (!isInitialLoad && data.uid && !isMine) playBrandSound('receive');
-      if (data.sender) {
-        const s = document.createElement('div'); s.className = 'msg-sender'; s.innerText = data.sender; div.appendChild(s);
-      }
-      const t = document.createElement('div'); t.className = 'msg-text'; t.innerText = data.text; div.appendChild(t);
-      if (data.edited) {
-        const tag = document.createElement('span'); tag.className = 'edited-tag'; tag.innerText = 'ویرایش‌شده'; div.appendChild(tag);
-      }
-      if (isMine) {
-        div.onclick = (e) => { e.stopPropagation(); selectMessageForEdit(snap.key, div); };
-      }
-      box.appendChild(div);
-      requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+      const data = snap.val();
+      if (!isInitialLoad && data.uid && data.uid !== userId) playBrandSound('receive');
+      renderMessageBubble(snap.key, data);
     });
 
     roomRef.child('messages').on('child_changed', (snap) => {
       const data = snap.val();
-      const div = document.getElementById('msg_' + snap.key);
-      if (div && data) applySmoothTextUpdate(div, data.text, data.edited);
+      if (data) renderMessageBubble(snap.key, data);
     });
 
     roomRef.child('strokes').on('child_added', (snap) => {
@@ -361,7 +449,8 @@
       if (sel) sel.value = currentFrame;
       redrawAll();
     });
-      const applyLensEffect = () => {
+
+    const applyLensEffect = () => {
       const box = document.getElementById('messages');
       const inner = document.getElementById('lens-inner');
       const wrap = document.getElementById('lens-wrap');
@@ -393,9 +482,14 @@
     playBrandSound('send');
     input.value = '';
     input.focus();
-    db.ref('rooms/' + currentRoom + '/messages').push({ uid: userId, sender: nickname || "", text: text, time: firebase.database.ServerValue.TIMESTAMP });
+    const payload = { uid: userId, sender: nickname, text: text, time: firebase.database.ServerValue.TIMESTAMP };
+    if (whisperTarget && whisperTarget.uid) {
+      payload.secret = true;
+      payload.allowed = { [whisperTarget.uid]: true };
+      clearWhisper();
+    }
+    db.ref('rooms/' + currentRoom + '/messages').push(payload);
   }
-
   function setupCanvas() {
     window.addEventListener('resize', resizeCanvas);
     const start = (e) => { isDrawing = true; lastPos = getCoords(e); };
