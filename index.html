@@ -701,7 +701,6 @@
 
   function sendMessage() {
     const input = document.getElementById('msg-input'), text = input.value.trim();
-    const text = input.value.trim();
     const wasFocused = (document.activeElement === input);
     if (!wasFocused) input.blur();
     if (!text) { playBrandSound('error'); return; }
