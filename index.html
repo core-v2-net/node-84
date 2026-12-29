@@ -721,6 +721,7 @@
       clearWhisper();
     }
     db.ref('rooms/' + currentRoom + '/messages').push(payload);
+    if (!wasFocused) { setTimeout(() => input.blur(), 20); }
   }
   function setupCanvas() {
     window.addEventListener('resize', resizeCanvas);
