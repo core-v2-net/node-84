@@ -56,7 +56,7 @@
   .panel { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(-32px) scale(0.95); pointer-events: none; transition: opacity 0.45s var(--brand-ease), transform 0.65s var(--brand-ease); }
   .panel.active-panel { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; z-index: 10; }
   .panel.fading-out { opacity: 0; transform: scale(0.97); pointer-events: none; z-index: 5; transition: opacity 0.35s var(--brand-ease), transform 0.35s var(--brand-ease); }
-  #messages { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding: 72px 14px 12px 14px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  #messages { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding: 72px 14px 76px 14px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
   .msg { max-width: 78%; padding: 10px 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); word-wrap: break-word; position: relative; font-size: 14px; color: #0f172a; }
   .msg.mine { align-self: flex-start; background: rgba(255, 255, 255, 0.94); border-bottom-right-radius: 6px; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08); }
   .msg.editing-focus { z-index: 65 !important; background: rgba(255, 255, 255, 0.96) !important; box-shadow: 0 12px 35px rgba(37, 99, 235, 0.22) !important; }
@@ -110,7 +110,7 @@
   .product-card.active { display: flex; }
   .product-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .prod-edit-btn { background: #eff6ff; color: var(--primary); border: none; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
-  .chat-input-area { position: relative; flex-shrink: 0; width: 100%; padding: 4px 14px 10px 14px; background: transparent !important; box-shadow: none !important; border: none !important; z-index: 75 !important; }
+  .chat-input-area { position: fixed; bottom: 0; left: 0; right: 0; padding: 6px 14px 12px 14px; background: transparent !important; box-shadow: none !important; border: none !important; pointer-events: none; z-index: 95 !important; }
   .lens-pill-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.75); background: rgba(148, 163, 184, 0.28); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); color: #1e293b; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); transition: transform 0.2s; }
   .lens-pill-btn:active { transform: scale(0.9); }
   .live-typing-dock { position: fixed; bottom: 14px; left: 18px; right: 18px; z-index: 71; pointer-events: none; display: flex; justify-content: flex-end; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; transform: translateY(10px) scale(0.95); opacity: 0; }
@@ -222,6 +222,7 @@
         if (app) app.style.height = h;
         const box = document.getElementById('messages');
         if (box) box.scrollTop = box.scrollHeight;
+        const bar = document.getElementById('input-bar'); if (bar) bar.style.bottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + 'px';
       };
       window.visualViewport.addEventListener('resize', syncViewport);
       window.visualViewport.addEventListener('scroll', syncViewport);
@@ -698,9 +699,10 @@
   }
 
   function sendMessage() {
-    const input = document.getElementById('msg-input'), text = input.value.trim();
+    const input = document.getElementById('msg-input');
     const wasFocused = (document.activeElement === input);
-    if (!wasFocused) input.blur();
+    if (!wasFocused) { input.readOnly = true; setTimeout(() => { input.readOnly = false; }, 120); }
+    const text = input.value.trim();
     if (!text) { playBrandSound('error'); return; }
     if (editingMsgKey) {
       const targetKey = editingMsgKey;
