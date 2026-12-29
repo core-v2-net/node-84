@@ -222,8 +222,6 @@
         document.body.style.height = h;
         const app = document.getElementById('app-screen');
         if (app) app.style.height = h;
-        const bar = document.getElementById('input-bar');
-        if (bar) bar.style.bottom = (window.innerHeight - vv.height - vv.offsetTop) + 'px';
         const box = document.getElementById('messages');
         if (box) box.scrollTop = box.scrollHeight;
       };
@@ -703,6 +701,9 @@
 
   function sendMessage() {
     const input = document.getElementById('msg-input'), text = input.value.trim();
+    const text = input.value.trim();
+    const wasFocused = (document.activeElement === input);
+    if (!wasFocused) input.blur();
     if (!text) { playBrandSound('error'); return; }
     if (editingMsgKey) {
       const targetKey = editingMsgKey;
