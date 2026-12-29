@@ -112,7 +112,7 @@
   .product-card.active { display: flex; }
   .product-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .prod-edit-btn { background: #eff6ff; color: var(--primary); border: none; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
-  .chat-input-area { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 14px 14px 14px; background: transparent !important; box-shadow: none !important; pointer-events: none; z-index: 75 !important; }
+  .chat-input-area { position: relative; flex-shrink: 0; width: 100%; padding: 6px 14px 14px 14px; background: transparent !important; box-shadow: none !important; z-index: 75 !important; }
   .lens-pill-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.75); background: rgba(148, 163, 184, 0.28); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); color: #1e293b; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); transition: transform 0.2s; }
   .lens-pill-btn:active { transform: scale(0.9); }
   .live-typing-dock { position: fixed; bottom: 14px; left: 18px; right: 18px; z-index: 71; pointer-events: none; display: flex; justify-content: flex-end; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; transform: translateY(10px) scale(0.95); opacity: 0; }
@@ -381,12 +381,14 @@
   let lastKeyTime = 0, keyIntervals = [];
   function trackTypingPace() {
     const now = Date.now();
-    if (lastKeyTime > 0 && now - lastKeyTime < 3000) {
+    if (lastKeyTime > 0 && now - lastKeyTime < 2000) {
       keyIntervals.push(now - lastKeyTime);
       if (keyIntervals.length > 8) keyIntervals.shift();
       const avg = keyIntervals.reduce((a, b) => a + b, 0) / keyIntervals.length;
-      const speed = avg < 140 ? '8s' : (avg < 320 ? '15s' : '26s');
-      document.documentElement.style.setProperty('--aura-speed', speed);
+      const rate = avg < 140 ? 2.8 : (avg < 280 ? 1.7 : 1.0);
+      document.querySelectorAll('.aura-orb').forEach(orb => {
+        orb.getAnimations().forEach(anim => { anim.playbackRate = rate; });
+      });
     }
     lastKeyTime = now;
   }
@@ -710,9 +712,8 @@
       return;
     }
     playBrandSound('send');
-    input.value = '';
+      input.value = '';
       db.ref('rooms/' + currentRoom + '/liveTyping/' + userId).remove();
-    input.focus();
     const payload = { uid: userId, sender: nickname, text: text, time: firebase.database.ServerValue.TIMESTAMP };
     if (whisperTarget && whisperTarget.uid) {
       payload.secret = true;
