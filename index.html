@@ -79,7 +79,7 @@
   .edit-float-btn { position: fixed; z-index: 70; width: 46px; height: 46px; border-radius: 16px; background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 8px 25px rgba(15, 23, 42, 0.14); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transform: scale(0.75); pointer-events: none; transition: opacity 0.3s var(--brand-ease), transform 0.4s var(--brand-ease); }
   .edit-float-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
   .edit-float-btn:active { transform: scale(0.9); }
-  .chat-input-area { background: none !important; border: none !important; box-shadow: none !important; padding: 0 14px; display: flex; align-items: center; position: fixed; bottom: 10px; left: 0; right: 0; z-index: 75; pointer-events: none; }
+  .chat-input-area { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 14px 14px 14px; background: transparent !important; pointer-events: none; z-index: 75 !important; }
   .input-lens-wrap { pointer-events: auto; position: relative; flex: 1; height: 48px; display: flex; align-items: center; border-radius: 24px; overflow: hidden; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.38); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); padding: 4px 14px 4px 4px; gap: 8px; }
   .lens-mirror { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; opacity: 0.45; filter: blur(1.2px); }
   .lens-mirror-inner { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; gap: 10px; padding: 68px 15px 68px 15px; transform-origin: center center; }
@@ -99,14 +99,20 @@
   .canvas-wrap { flex: 1; position: relative; overflow: hidden; touch-action: none; background: #fff; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
   .lens-btn { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .scanner-modal { position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .scanner-modal { position: fixed; inset: 0; z-index: 120; background: rgba(241, 245, 249, 0.72); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
   .scanner-modal.open { display: flex; }
-  #reader { width: 100%; max-width: 340px; border-radius: 20px; overflow: hidden; border: 2px solid rgba(255,255,255,0.6); }
+  #reader { width: 100%; max-width: 330px; position: relative; border-radius: 30px; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 20px 50px rgba(37, 99, 235, 0.16); background: #0f172a; }
+  .scan-laser { position: absolute; left: 16px; right: 16px; height: 2px; background: linear-gradient(90deg, transparent, #38bdf8, #34d399, transparent); box-shadow: 0 0 12px #38bdf8; animation: laserSweep 2.2s ease-in-out infinite alternate; pointer-events: none; z-index: 5; }
+  @keyframes laserSweep { 0% { top: 22px; } 100% { top: 215px; } }
+  .cam-actions { display: flex; gap: 10px; width: 100%; max-width: 330px; margin-top: 16px; }
+  .cam-pill { flex: 1; padding: 12px 14px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(14px); color: #0f172a; font-size: 13px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); transition: transform 0.2s; }
+  .cam-pill:active { transform: scale(0.95); }
+  .cam-pill.close { flex: 0 0 48px; color: #ef4444; font-size: 16px; }
   .product-card { position: fixed; top: 64px; left: 14px; right: 14px; z-index: 68; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); border: 1px solid #fff; border-radius: 18px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); display: none; flex-direction: column; gap: 6px; font-size: 12.5px; }
   .product-card.active { display: flex; }
   .product-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .prod-edit-btn { background: #eff6ff; color: var(--primary); border: none; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
-  .chat-input-area { z-index: 75 !important; }
+  .chat-input-area { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 14px 14px 14px; background: transparent !important; box-shadow: none !important; pointer-events: none; z-index: 75 !important; }
   .lens-pill-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.75); background: rgba(148, 163, 184, 0.28); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); color: #1e293b; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); transition: transform 0.2s; }
   .lens-pill-btn:active { transform: scale(0.9); }
   .live-typing-dock { position: fixed; bottom: 14px; left: 18px; right: 18px; z-index: 71; pointer-events: none; display: flex; justify-content: flex-end; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; transform: translateY(10px) scale(0.95); opacity: 0; }
@@ -821,10 +827,8 @@
 
   function openBarcodeLens() {
     const modal = document.getElementById('scanner-modal');
-    const reader = document.getElementById('reader');
     modal.classList.add('open');
-    reader.innerHTML = '<video id="cam-vid" autoplay playsinline style="width:100%;height:240px;object-fit:cover;display:block;border-radius:18px;"></video><button class="act btn-primary" style="margin-top:10px;padding:10px;font-size:13px;" onclick="manualBarcodeEntry()">⌨️ وارد کردن دستی شماره بارکد</button>';
-
+    modal.innerHTML = '<div style="color:#1e293b;font-weight:bold;margin-bottom:14px;font-size:14px;">بارکد کالا را در کادر قرار دهید</div><div id="reader"><div class="scan-laser"></div><video id="cam-vid" autoplay playsinline style="width:100%;height:240px;object-fit:cover;display:block;"></video></div><div class="cam-actions"><button class="cam-pill" onclick="manualBarcodeEntry()">⌨️ ورود دستی کد</button><button class="cam-pill close" onclick="closeBarcodeLens()">✕</button></div>';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       return;
     }
@@ -867,8 +871,6 @@
     document.getElementById('scanner-modal').classList.remove('open');
     if (scanLoopTimer) { clearInterval(scanLoopTimer); scanLoopTimer = null; }
     if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-    const reader = document.getElementById('reader');
-    if (reader) reader.innerHTML = '';
   }
 
   function bindProductCrowdCard() {
